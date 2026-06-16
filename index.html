@@ -1,1 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Algo Dive</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Raleway:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+
+    body {
+      font-family: "Open Sans", "Noto Sans KR", sans-serif;
+    }
+
+    a { text-decoration: none; }
+
+    /* ===== 사이드바 ===== */
+    #header {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 80px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 15px 12px;
+    }
+
+    .nav-menu ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+    .nav-menu a {
+      display: flex;
+      align-items: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 50px;
+      background: #f0edf8;
+      color: #6d28d9;
+      padding: 0 18px;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: width 0.3s ease, background 0.3s ease, color 0.3s ease;
+    }
+
+    .nav-menu a i { font-size: 22px; flex-shrink: 0; line-height: 1; }
+
+    .nav-menu a span {
+      display: inline-block;
+      padding-left: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      color: #fff;
+    }
+
+    /* hover 시에만 활성화 (active 클래스 없음) */
+    .nav-menu a:hover {
+      width: 140px;
+      background: #7c3aed;
+      color: #fff;
+    }
+
+    .nav-menu a:hover span { opacity: 1; }
+
+    /* ===== 다크모드 사이드바 ===== */
+    body.dark-mode .nav-menu a { background: #2a2040; color: #a78bfa; }
+    body.dark-mode .nav-menu a:hover { background: #7c3aed; color: #fff; }
+
+    /* ===== HERO ===== */
+    #hero {
+      position: fixed;
+      z-index: 1;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--site-background-image) top right no-repeat;
+      background-size: cover;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-left: 160px;
+      transition: none;
+    }
+
+    #hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.65);
+      transition: background 0.3s;
+    }
+
+    /* 다크모드 hero 오버레이 */
+    body.dark-mode #hero::before {
+      background: rgba(10, 10, 20, 0.88);
+    }
+
+    #hero .container { position: relative; z-index: 1; }
+
+    #hero h1 {
+      font-family: "Raleway", sans-serif;
+      font-size: 82px;
+      font-weight: 700;
+      line-height: 1.1;
+      background: linear-gradient(90deg, #7b0d91, #1a3fa8, #0e7a5e, #5c6e00, #8b3a00, #8b0000);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    #hero p {
+      margin-top: 15px;
+      font-size: 34px;
+      font-family: "Poppins", sans-serif;
+      color: #45505b;
+    }
+
+    body.dark-mode #hero p { color: #d1d5db; }
+
+    #hero p span { color: #7c3aed; letter-spacing: 1px; }
+
+    body.dark-mode #hero p span { color: #a78bfa; }
+
+    #hero .login-link {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 22px;
+      font-weight: 700;
+      font-family: "Poppins", sans-serif;
+      color: #7c3aed;
+      text-decoration: none;
+    }
+
+    body.dark-mode #hero .login-link { color: #a78bfa; }
+
+    #hero .login-link:hover { text-decoration: underline; }
+
+    @media (max-width: 991px) {
+      #hero { padding-left: 20px; text-align: center; align-items: center; }
+      #hero h1 { font-size: 36px; }
+      #hero p { font-size: 20px; }
+      #header { width: 100%; height: auto; bottom: auto; flex-direction: row; padding: 10px; }
+      .nav-menu ul { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+      .nav-menu a { width: 44px; height: 44px; }
+      .nav-menu a:hover { width: 120px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header id="header">
+    <nav class="nav-menu">
+      <ul>
+        <li><a href="stock_main.html"><i class="bx bx-home"></i><span>홈</span></a></li>
+        <li><a href="stock_login.html"><i class="bx bx-log-in"></i><span>로그인</span></a></li>
+        <li><a href="stock_user_info.html"><i class="bx bx-user"></i><span>회원정보</span></a></li>
+        <li><a href="stock_buysell.html"><i class="bx bx-line-chart"></i><span>투자</span></a></li>
+        <li><a href="stock_invest_list.html"><i class="bx bx-book-content"></i><span>투자종목</span></a></li>
+        <li><a href="stock_community.html"><i class="bx bx-chat"></i><span>커뮤니티</span></a></li>
+        <li><a href="stock_guide.html"><i class="bx bx-help-circle"></i><span>가이드</span></a></li>
+        <li><a href="stock_theme.html"><i class="bx bx-palette"></i><span>테마변경</span></a></li>
+        <li><a href="stock_developer.html"><i class="bx bx-code-alt"></i><span>개발자</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section id="hero">
+    <div class="container">
+      <h1>Algo Dive</h1>
+      <p>모의투자는 <span>알고다이브</span></p>
+      <a href="stock_login.html" class="login-link" id="login-link">로그인</a>
+    </div>
+  </section>
+
+  <script src="stock_assets.js"></script>
+</body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://hwiyygwtgptlhnojftwe.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3aXl5Z3d0Z3B0bGhub2pmdHdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3NDY3MTksImV4cCI6MjA5NjMyMjcxOX0.KExN3Po1BCr4P2k6-A9S59cgGBwbsEsnc9ZgsAzdGDU';
+  const { createClient } = supabase;
+  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // 테마 적용 (가장 먼저)
+  if (localStorage.getItem('algodive-theme') === 'dark') {
+    document.body.classList.add('dark-mode');
+  }
+
+  // 로그인 상태 확인 → 인사말로 교체
+  sb.auth.getSession().then(({ data }) => {
+    if (data.session) {
+      const user = data.session.user;
+      const nickname = user.user_metadata?.nickname || user.email;
+      const link = document.getElementById('login-link');
+      link.textContent = '안녕하세요, ' + nickname + '님';
+      link.removeAttribute('href');
+      link.style.cursor = 'default';
+      link.style.textDecoration = 'none';
+    }
+  });
+</script>
+</html>
+
 
