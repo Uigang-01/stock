@@ -1,0 +1,828 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>수익률 - Algo Dive</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Raleway:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; min-height: 100%; }
+
+    body {
+      font-family: "Poppins", "Noto Sans KR", sans-serif;
+      background: var(--site-background-image) top right no-repeat;
+      background-size: cover;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.65);
+      z-index: 0;
+    }
+
+    body.dark-mode::before { background: rgba(10, 10, 20, 0.88); }
+    a { text-decoration: none; }
+    button { font: inherit; cursor: pointer; }
+
+    /* ── 사이드바 ─────────────────────────────── */
+    #header {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 80px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 15px 12px;
+    }
+
+    .nav-menu ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+    .nav-menu a {
+      display: flex;
+      align-items: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 50px;
+      background: #f0edf8;
+      color: #6d28d9;
+      padding: 0 18px;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: width 0.3s ease, background 0.3s ease, color 0.3s ease;
+    }
+
+    .nav-menu a i { font-size: 22px; flex-shrink: 0; line-height: 1; }
+
+    .nav-menu a span {
+      display: inline-block;
+      padding-left: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      color: #fff;
+    }
+
+    .nav-menu a:hover,
+    .nav-menu .active { width: 140px; background: #7c3aed; color: #fff; }
+    .nav-menu a:hover span,
+    .nav-menu .active span { opacity: 1; }
+
+    body.dark-mode .nav-menu a { background: #2a2040; color: #a78bfa; }
+    body.dark-mode .nav-menu a:hover,
+    body.dark-mode .nav-menu .active { background: #7c3aed; color: #fff; }
+
+    /* ── 메인 콘텐츠 ─────────────────────────── */
+    .content {
+      position: relative;
+      z-index: 1;
+      margin-left: 80px;
+      min-height: 100vh;
+      padding: 46px 44px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .benefit-page {
+      width: 100%;
+      max-width: 1080px;
+    }
+
+    /* ── 페이지 타이틀 ────────────────────────── */
+    .page-title {
+      font-family: "Raleway", sans-serif;
+      font-size: 42px;
+      font-weight: 700;
+      background: linear-gradient(90deg,#7b0d91,#1a3fa8,#0e7a5e,#5c6e00,#8b3a00,#8b0000);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+    }
+
+    .page-subtitle {
+      font-size: 15px;
+      color: #6b7280;
+      margin-bottom: 24px;
+    }
+
+    body.dark-mode .page-subtitle { color: #9ca3af; }
+
+    .back-user-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 17px;
+      margin-bottom: 18px;
+      border-radius: 50px;
+      border: 1.5px solid #ddd6fe;
+      background: rgba(255,255,255,0.9);
+      color: #6d28d9;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(124,58,237,0.1);
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .back-user-button:hover {
+      background: #ede9fe;
+      transform: translateY(-1px);
+    }
+
+    .back-user-button i { font-size: 18px; }
+    body.dark-mode .back-user-button {
+      background: #2a2040;
+      border-color: #3b2d6e;
+      color: #a78bfa;
+    }
+    body.dark-mode .back-user-button:hover { background: #3b2d6e; }
+
+    /* ── 메인 카드 ───────────────────────────── */
+    .benefit-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #ede9fe;
+      border-radius: 18px;
+      box-shadow: 0 8px 40px rgba(124, 58, 237, 0.13);
+      overflow: hidden;
+    }
+
+    body.dark-mode .benefit-card {
+      background: rgba(20, 15, 40, 0.95);
+      border-color: #3b2d6e;
+    }
+
+    /* ── 툴바 (기간 탭) ──────────────────────── */
+    .benefit-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      border-bottom: 1px solid #ede9fe;
+      background: #f5f3ff;
+    }
+
+    body.dark-mode .benefit-toolbar {
+      background: #1a1030;
+      border-bottom-color: #3b2d6e;
+    }
+
+    .toolbar-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #3b0764;
+    }
+
+    body.dark-mode .toolbar-title { color: #e9d5ff; }
+
+    .period-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid #ede9fe;
+    }
+
+    body.dark-mode .period-tabs {
+      background: #120d24;
+      border-color: #3b2d6e;
+    }
+
+    .period-tab {
+      min-width: 72px;
+      height: 34px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #6b7280;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .period-tab.active {
+      background: #7c3aed;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(124,58,237,0.24);
+    }
+
+    body.dark-mode .period-tab { color: #a78bfa; }
+
+    /* ── 그래프 영역 ─────────────────────────── */
+    .chart-area {
+      padding: 22px 22px 10px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 320px;
+      background: rgba(245,243,255,0.5);
+      border-radius: 12px;
+      border: 1px solid #ede9fe;
+      overflow: hidden;
+    }
+
+    body.dark-mode .chart-wrap {
+      background: rgba(26, 16, 48, 0.5);
+      border-color: #3b2d6e;
+    }
+
+    #benefit-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ── 하단 요약 2칸 ───────────────────────── */
+    .benefit-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: #ede9fe;
+      border-top: 1px solid #ede9fe;
+    }
+
+    body.dark-mode .benefit-summary {
+      background: #3b2d6e;
+      border-top-color: #3b2d6e;
+    }
+
+    .summary-box {
+      padding: 22px 26px;
+      background: rgba(255,255,255,0.76);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    body.dark-mode .summary-box { background: rgba(20,15,40,0.88); }
+
+    .summary-box-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #9ca3af;
+    }
+
+    .summary-box-label i { font-size: 16px; color: #7c3aed; }
+    body.dark-mode .summary-box-label i { color: #a78bfa; }
+
+    .summary-box-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    body.dark-mode .summary-box-value { color: #e5e7eb; }
+
+    .summary-box-value.profit { color: #e11d48; }
+    .summary-box-value.loss   { color: #2563eb; }
+    .summary-box-value.neutral { color: #6b7280; }
+
+    .summary-box-sub {
+      font-size: 13px;
+      color: #9ca3af;
+    }
+
+    /* ── 종목별 수익률 테이블 ──────────────────── */
+    .holdings-section {
+      padding: 20px 22px 24px;
+      border-top: 1px solid #ede9fe;
+    }
+
+    body.dark-mode .holdings-section { border-top-color: #3b2d6e; }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #3b0764;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    body.dark-mode .section-title { color: #e9d5ff; }
+    .section-title i { color: #7c3aed; font-size: 18px; }
+    body.dark-mode .section-title i { color: #a78bfa; }
+
+    .holdings-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .holdings-table th {
+      text-align: left;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #9ca3af;
+      border-bottom: 1px solid #ede9fe;
+    }
+
+    body.dark-mode .holdings-table th { border-bottom-color: #3b2d6e; }
+
+    .holdings-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #f5f3ff;
+      color: #374151;
+    }
+
+    body.dark-mode .holdings-table td {
+      color: #e5e7eb;
+      border-bottom-color: #2a2040;
+    }
+
+    .holdings-table tr:last-child td { border-bottom: none; }
+    .holdings-table tr:hover td { background: rgba(245,243,255,0.6); }
+    body.dark-mode .holdings-table tr:hover td { background: rgba(42,32,64,0.5); }
+
+    .badge-buy  { background: #fde8ef; color: #e11d48; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .badge-sell { background: #dbeafe; color: #2563eb; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    body.dark-mode .badge-buy  { background: #3b0020; color: #fb7185; }
+    body.dark-mode .badge-sell { background: #1e2f55; color: #60a5fa; }
+
+    .text-profit { color: #e11d48 !important; }
+    .text-loss   { color: #2563eb !important; }
+
+    /* ── 빈 상태 ─────────────────────────────── */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 48px 20px;
+      color: #9ca3af;
+      font-size: 15px;
+    }
+
+    .empty-state i { font-size: 48px; color: #ddd6fe; }
+    body.dark-mode .empty-state i { color: #3b2d6e; }
+
+    /* ── 로딩 스피너 ─────────────────────────── */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid #ede9fe;
+      border-top-color: #7c3aed;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 40px auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 사이드바 -->
+  <header id="header">
+    <nav class="nav-menu">
+      <ul>
+        <li><a href="index.html"><i class="bx bx-home"></i><span>홈</span></a></li>
+        <li><a href="login.html"><i class="bx bx-log-in"></i><span>로그인</span></a></li>
+        <li><a href="user_info.html"><i class="bx bx-user"></i><span>회원정보</span></a></li>
+        <li><a href="buysell.html"><i class="bx bx-line-chart"></i><span>투자</span></a></li>
+        <li><a href="invest_list.html"><i class="bx bx-book-content"></i><span>투자종목</span></a></li>
+        <li><a href="community.html"><i class="bx bx-chat"></i><span>커뮤니티</span></a></li>
+        <li><a href="guide.html"><i class="bx bx-help-circle"></i><span>가이드</span></a></li>
+        <li><a href="theme.html"><i class="bx bx-palette"></i><span>테마변경</span></a></li>
+        <li><a href="developer.html"><i class="bx bx-code-alt"></i><span>개발자</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="content">
+    <div class="benefit-page">
+
+      <h1 class="page-title">수익률</h1>
+      <p class="page-subtitle">보유 종목 및 기간별 수익률을 한눈에 확인하세요.</p>
+      <a href="user_info.html" class="back-user-button">
+        <i class="bx bx-arrow-back"></i>
+        회원정보로 돌아가기
+      </a>
+
+      <div class="benefit-card">
+
+        <!-- 툴바 -->
+        <div class="benefit-toolbar">
+          <span class="toolbar-title">수익률 그래프</span>
+          <div class="period-tabs">
+            <button class="period-tab active" data-period="day">Day</button>
+            <button class="period-tab" data-period="week">Week</button>
+            <button class="period-tab" data-period="month">Month</button>
+          </div>
+        </div>
+
+        <!-- 차트 -->
+        <div class="chart-area">
+          <div class="chart-wrap">
+            <canvas id="benefit-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- 하단 요약 2칸 -->
+        <div class="benefit-summary">
+          <div class="summary-box">
+            <div class="summary-box-label">
+              <i class="bx bx-calendar"></i>
+              <span id="period-label">일간 수익률</span>
+            </div>
+            <div class="summary-box-value neutral" id="period-rate">-</div>
+            <div class="summary-box-sub" id="period-pnl">수익: -</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-box-label">
+              <i class="bx bx-wallet"></i>
+              총 수익률
+            </div>
+            <div class="summary-box-value neutral" id="total-rate">-</div>
+            <div class="summary-box-sub" id="total-pnl">누적 수익: -</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // ── Supabase 초기화 ──────────────────────────────────────
+    const SUPABASE_URL = 'https://hwiyygwtgptlhnojftwe.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3aXl5Z3d0Z3B0bGhub2pmdHdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3NDY3MTksImV4cCI6MjA5NjMyMjcxOX0.KExN3Po1BCr4P2k6-A9S59cgGBwbsEsnc9ZgsAzdGDU';
+    const { createClient } = supabase;
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    if (localStorage.getItem('algodive-theme') === 'dark') document.body.classList.add('dark-mode');
+
+    // ── 코인 메타 ────────────────────────────────────────────
+    const ASSETS = {
+      BTC:  { name: '비트코인',  market: 'KRW-BTC' },
+      ETH:  { name: '이더리움',  market: 'KRW-ETH' },
+      XRP:  { name: '리플',      market: 'KRW-XRP' },
+      DOGE: { name: '도지코인',  market: 'KRW-DOGE' },
+      SOL:  { name: '솔라나',    market: 'KRW-SOL' },
+    };
+
+    // ── 상태 ────────────────────────────────────────────────
+    let userData = {
+      cash: 10_000_000,
+      holdings: {},
+      history: [],
+      syncedProfileAsset: 10_000_000,
+    };
+    let currentPrices = {};
+    let currentPeriod = 'day';
+    let chartPoints = []; // [{label, value}]
+
+    // ── 유틸 ────────────────────────────────────────────────
+    function fmtPrice(v) {
+      if (v === null || v === undefined || isNaN(v)) return '-';
+      return Number(v).toLocaleString('ko-KR');
+    }
+
+    function fmtRate(v) {
+      if (v === null || v === undefined || isNaN(v)) return '-';
+      const sign = v > 0 ? '+' : '';
+      return `${sign}${Number(v).toFixed(2)}%`;
+    }
+
+    function rateClass(v) {
+      if (!v || isNaN(v)) return 'neutral';
+      return v > 0 ? 'profit' : v < 0 ? 'loss' : 'neutral';
+    }
+
+    // ── 업비트 현재가 조회 ────────────────────────────────────
+    async function fetchAllPrices() {
+      const markets = Object.values(ASSETS).map(a => a.market).join(',');
+      try {
+        const res = await fetch(`https://api.upbit.com/v1/ticker?markets=${markets}`);
+        const json = await res.json();
+        json.forEach(item => {
+          const ticker = Object.keys(ASSETS).find(k => ASSETS[k].market === item.market);
+          if (ticker) currentPrices[ticker] = item.trade_price;
+        });
+      } catch (e) { console.warn('가격 조회 실패', e); }
+    }
+
+    // ── Supabase 데이터 로드 ─────────────────────────────────
+    async function loadData() {
+      const { data: session } = await sb.auth.getSession();
+      const user = session.session?.user || null;
+
+      if (!user) {
+        drawChart([]);
+        return;
+      }
+
+      const { data: tradingRow } = await sb
+        .from('user_trading_data')
+        .select('data')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (tradingRow?.data) {
+        userData = { ...userData, ...tradingRow.data };
+      }
+
+      await fetchAllPrices();
+      updateSummary();
+      buildChartData();
+    }
+
+    // ── 기간별 수익률 계산 ────────────────────────────────────
+    function calcPeriodPnl(period) {
+      const history = userData.history || [];
+      const now = new Date();
+
+      let cutoff;
+      if (period === 'day') {
+        cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      } else if (period === 'week') {
+        cutoff = new Date(now); cutoff.setDate(now.getDate() - 7);
+      } else {
+        cutoff = new Date(now); cutoff.setMonth(now.getMonth() - 1);
+      }
+
+      // 기간 내 체결 내역
+      const periodTrades = history.filter(h => new Date(h.executedAt) >= cutoff);
+
+      // 기간 내 매수 비용 합산
+      const invested = periodTrades
+        .filter(h => h.type === 'buy')
+        .reduce((sum, h) => sum + Number(h.total || 0), 0);
+
+      // 기간 내 매도 수익 합산
+      const sold = periodTrades
+        .filter(h => h.type === 'sell')
+        .reduce((sum, h) => sum + Number(h.total || 0), 0);
+
+      // 현재 보유 평가액
+      const evalTotal = Object.entries(userData.holdings || {})
+        .filter(([, h]) => h.qty > 1e-9)
+        .reduce((sum, [asset, h]) => sum + (currentPrices[asset] || 0) * h.qty, 0);
+
+      const totalInvested = userData.syncedProfileAsset || 10_000_000;
+      const currentTotal = (userData.cash || 0) + evalTotal;
+      const totalPnl = currentTotal - totalInvested;
+      const totalRate = totalInvested > 0 ? (totalPnl / totalInvested) * 100 : 0;
+
+      // 기간 수익: 매도금 - 기간 내 매수 비용 (미매도 포함 평가는 단순화)
+      const periodPnl = sold - invested;
+      const periodBase = invested || totalInvested;
+      const periodRate = periodBase > 0 ? (periodPnl / periodBase) * 100 : 0;
+
+      return { periodPnl, periodRate, totalPnl, totalRate };
+    }
+
+    function updateSummary() {
+      const { periodPnl, periodRate, totalPnl, totalRate } = calcPeriodPnl(currentPeriod);
+
+      const periodLabels = { day: '일간 수익률', week: '주간 수익률', month: '월간 수익률' };
+      document.getElementById('period-label').textContent = periodLabels[currentPeriod];
+
+      const periodRateEl = document.getElementById('period-rate');
+      periodRateEl.textContent = fmtRate(periodRate);
+      periodRateEl.className = `summary-box-value ${rateClass(periodRate)}`;
+      document.getElementById('period-pnl').textContent = `수익: ${fmtPrice(Math.round(periodPnl))}원`;
+
+      const totalRateEl = document.getElementById('total-rate');
+      totalRateEl.textContent = fmtRate(totalRate);
+      totalRateEl.className = `summary-box-value ${rateClass(totalRate)}`;
+      document.getElementById('total-pnl').textContent = `누적 수익: ${fmtPrice(Math.round(totalPnl))}원`;
+    }
+
+    // ── 차트 데이터 빌드 ─────────────────────────────────────
+    function buildChartData() {
+      const history = userData.history || [];
+      const initial = userData.syncedProfileAsset || 10_000_000;
+      const now = new Date();
+
+      let buckets = [];
+
+      if (currentPeriod === 'day') {
+        // 24시간, 1시간 단위
+        for (let h = 23; h >= 0; h--) {
+          const t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() - h);
+          buckets.push({ label: `${String(t.getHours()).padStart(2,'0')}:00`, cutoff: t });
+        }
+      } else if (currentPeriod === 'week') {
+        for (let d = 6; d >= 0; d--) {
+          const t = new Date(now); t.setDate(now.getDate() - d); t.setHours(0,0,0,0);
+          buckets.push({ label: `${t.getMonth()+1}/${t.getDate()}`, cutoff: t });
+        }
+      } else {
+        for (let d = 29; d >= 0; d--) {
+          const t = new Date(now); t.setDate(now.getDate() - d); t.setHours(0,0,0,0);
+          buckets.push({ label: d % 5 === 0 ? `${t.getMonth()+1}/${t.getDate()}` : '', cutoff: t });
+        }
+      }
+
+      // 각 시점까지의 누적 손익률 계산
+      chartPoints = buckets.map(bucket => {
+        const tradesUpTo = history.filter(h => new Date(h.executedAt) <= bucket.cutoff);
+        const spent = tradesUpTo.filter(h => h.type === 'buy').reduce((s, h) => s + Number(h.total||0), 0);
+        const gained = tradesUpTo.filter(h => h.type === 'sell').reduce((s, h) => s + Number(h.total||0), 0);
+        const pnl = gained - spent;
+        const rate = initial > 0 ? (pnl / initial) * 100 : 0;
+        return { label: bucket.label, value: rate };
+      });
+
+      drawChart(chartPoints);
+    }
+
+    // ── Canvas 차트 그리기 ────────────────────────────────────
+    function drawChart(points) {
+      const canvas = document.getElementById('benefit-canvas');
+      if (!canvas) return;
+
+      const isDark = document.body.classList.contains('dark-mode');
+      const dpr = window.devicePixelRatio || 1;
+      const W = canvas.parentElement.clientWidth;
+      const H = canvas.parentElement.clientHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+
+      if (!points || points.length < 2) {
+        ctx.fillStyle = isDark ? '#6b7280' : '#9ca3af';
+        ctx.font = '14px Poppins, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('거래 내역이 없어 그래프를 표시할 수 없습니다.', W / 2, H / 2);
+        return;
+      }
+
+      const PAD = { top: 24, right: 24, bottom: 40, left: 56 };
+      const CW = W - PAD.left - PAD.right;
+      const CH = H - PAD.top - PAD.bottom;
+
+      const values = points.map(p => p.value);
+      const minV = Math.min(...values, 0);
+      const maxV = Math.max(...values, 0);
+      const range = maxV - minV || 1;
+
+      const toX = i => PAD.left + (i / (points.length - 1)) * CW;
+      const toY = v => PAD.top + (1 - (v - minV) / range) * CH;
+
+      // 기준선 (0%)
+      const zeroY = toY(0);
+      ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(PAD.left, zeroY); ctx.lineTo(PAD.left + CW, zeroY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 그리드
+      const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)';
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = PAD.top + (g / 4) * CH;
+        ctx.beginPath(); ctx.moveTo(PAD.left, y); ctx.lineTo(PAD.left + CW, y); ctx.stroke();
+        const rateVal = maxV - (g / 4) * range;
+        ctx.fillStyle = isDark ? '#6b7280' : '#9ca3af';
+        ctx.font = '10px Poppins, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(fmtRate(rateVal), PAD.left - 6, y);
+      }
+
+      // 그라디언트 면
+      const lastVal = values[values.length - 1];
+      const lineColor = lastVal >= 0 ? '#e11d48' : '#2563eb';
+      const grad = ctx.createLinearGradient(0, PAD.top, 0, PAD.top + CH);
+      grad.addColorStop(0, lastVal >= 0 ? 'rgba(225,29,72,0.22)' : 'rgba(37,99,235,0.22)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(values[0]));
+      for (let i = 1; i < points.length; i++) ctx.lineTo(toX(i), toY(values[i]));
+      ctx.lineTo(toX(points.length - 1), toY(0));
+      ctx.lineTo(toX(0), toY(0));
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // 라인
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(values[0]));
+      for (let i = 1; i < points.length; i++) ctx.lineTo(toX(i), toY(values[i]));
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      // 마지막 점
+      ctx.beginPath();
+      ctx.arc(toX(points.length - 1), toY(values[values.length - 1]), 5, 0, Math.PI * 2);
+      ctx.fillStyle = lineColor;
+      ctx.fill();
+
+      // X축 레이블
+      const step = Math.max(1, Math.floor(points.length / 6));
+      ctx.fillStyle = isDark ? '#6b7280' : '#9ca3af';
+      ctx.font = '10px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let i = 0; i < points.length; i += step) {
+        if (points[i].label) {
+          ctx.fillText(points[i].label, toX(i), PAD.top + CH + 8);
+        }
+      }
+    }
+
+    // ── 보유 종목별 수익률 렌더 ──────────────────────────────
+    async function renderHoldings() {
+      const wrap = document.getElementById('holdings-wrap');
+      const entries = Object.entries(userData.holdings || {}).filter(([, h]) => h.qty > 1e-9);
+
+      if (!entries.length) {
+        wrap.innerHTML = `
+          <div class="empty-state">
+            <i class="bx bx-bar-chart-alt-2"></i>
+            <span>보유 종목이 없습니다.</span>
+          </div>`;
+        return;
+      }
+
+      let rows = '';
+      for (const [asset, h] of entries) {
+        const price = currentPrices[asset] || 0;
+        const evalVal = price * h.qty;
+        const pnl = (price - h.avgPrice) * h.qty;
+        const pnlPct = h.avgPrice > 0 ? ((price - h.avgPrice) / h.avgPrice * 100) : 0;
+        const sign = pnl >= 0 ? '+' : '';
+        const cls = pnl >= 0 ? 'text-profit' : 'text-loss';
+        rows += `
+          <tr>
+            <td><strong>${asset}</strong><br><span style="color:#9ca3af;font-size:11px;">${ASSETS[asset]?.name || asset}</span></td>
+            <td>${h.qty.toFixed(6)}</td>
+            <td>${fmtPrice(h.avgPrice)}원</td>
+            <td>${fmtPrice(price)}원</td>
+            <td class="${cls}">${sign}${fmtPrice(Math.round(pnl))}원<br><span style="font-size:11px;">${sign}${pnlPct.toFixed(2)}%</span></td>
+            <td>${fmtPrice(Math.round(evalVal))}원</td>
+          </tr>`;
+      }
+
+      wrap.innerHTML = `
+        <table class="holdings-table">
+          <thead>
+            <tr>
+              <th>종목</th>
+              <th>수량</th>
+              <th>평단가</th>
+              <th>현재가</th>
+              <th>손익 / 수익률</th>
+              <th>평가금액</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    // ── 기간 탭 이벤트 ────────────────────────────────────────
+    document.querySelectorAll('.period-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.period-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentPeriod = tab.dataset.period;
+        updateSummary();
+        buildChartData();
+      });
+    });
+
+    // ── 리사이즈 대응 ─────────────────────────────────────────
+    window.addEventListener('resize', () => {
+      if (chartPoints.length) drawChart(chartPoints);
+    });
+
+    // ── 초기 로드 ─────────────────────────────────────────────
+    loadData();
+  </script>
+  <script src="assets.js"></script>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,208 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>커뮤니티 - Algo Dive</title>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Raleway:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; }
+    body { font-family: "Poppins", "Noto Sans KR", sans-serif; background: var(--site-background-image) top right no-repeat; background-size: cover; position: relative; min-height: 100vh; }
+    body::before { content: ""; position: fixed; inset: 0; background: rgba(255,255,255,0.65); z-index: 0; }
+    body.dark-mode::before { background: rgba(10,10,20,0.88); }
+    a { text-decoration: none; }
+
+    #header { position: fixed; top: 0; left: 0; bottom: 0; width: 80px; z-index: 100; display: flex; flex-direction: column; justify-content: center; padding: 15px 12px; }
+    .nav-menu ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .nav-menu a { display: flex; align-items: center; width: 56px; height: 56px; border-radius: 50px; background: #f0edf8; color: #6d28d9; padding: 0 18px; overflow: hidden; white-space: nowrap; transition: width 0.3s ease, background 0.3s ease, color 0.3s ease; }
+    .nav-menu a i { font-size: 22px; flex-shrink: 0; line-height: 1; }
+    .nav-menu a span { display: inline-block; padding-left: 10px; font-size: 15px; font-weight: 600; opacity: 0; transition: opacity 0.2s ease; color: #fff; }
+    .nav-menu a:hover { width: 140px; background: #7c3aed; color: #fff; }
+    .nav-menu a:hover span { opacity: 1; }
+    body.dark-mode .nav-menu a { background: #2a2040; color: #a78bfa; }
+    body.dark-mode .nav-menu a:hover { background: #7c3aed; color: #fff; }
+
+    .content { position: relative; z-index: 1; margin-left: 100px; padding: 48px 48px 48px 32px; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+    .page-title { font-family: "Raleway", sans-serif; font-size: 42px; font-weight: 700; background: linear-gradient(90deg,#7b0d91,#1a3fa8,#0e7a5e,#5c6e00,#8b3a00,#8b0000); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 6px; }
+    .page-subtitle { font-size: 15px; color: #6b7280; margin-bottom: 28px; }
+    body.dark-mode .page-subtitle { color: #9ca3af; }
+
+    .board-section { background: rgba(255,255,255,0.92); border: 1px solid #ede9fe; border-radius: 16px; box-shadow: 0 8px 32px rgba(124,58,237,0.1); overflow: hidden; position: relative; }
+    body.dark-mode .board-section { background: rgba(20,15,40,0.95); border-color: #3b2d6e; }
+
+    .board-header { display: grid; grid-template-columns: 64px 1fr 110px 130px 70px; padding: 14px 24px; background: #f5f3ff; border-bottom: 2px solid #ddd6fe; font-size: 13px; font-weight: 700; color: #6d28d9; }
+    body.dark-mode .board-header { background: #1a1030; border-bottom-color: #3b2d6e; color: #a78bfa; }
+    .col-num, .col-like { text-align: center; }
+
+    /* 게시글 행 */
+    .post-row { display: grid; grid-template-columns: 64px 1fr 110px 130px 70px; padding: 14px 24px; border-bottom: 1px solid #f0edf8; align-items: center; cursor: pointer; transition: background 0.15s; }
+    .post-row:last-of-type { border-bottom: none; }
+    .post-row:hover { background: #f5f3ff; }
+    body.dark-mode .post-row { border-bottom-color: #2a2040; color: #d1d5db; }
+    body.dark-mode .post-row:hover { background: #1a1030; }
+
+    .post-num { text-align: center; font-size: 13px; color: #9ca3af; }
+    .post-title-cell { font-size: 14px; font-weight: 600; color: #1f2937; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    body.dark-mode .post-title-cell { color: #e5e7eb; }
+    .post-title-cell .comment-count { color: #7c3aed; font-size: 13px; margin-left: 5px; }
+    .post-author { font-size: 13px; color: #6b7280; }
+    .post-date { font-size: 12px; color: #9ca3af; }
+    .post-likes { text-align: center; font-size: 13px; color: #7c3aed; font-weight: 700; }
+
+    .board-empty { padding: 80px 24px; text-align: center; color: #9ca3af; font-size: 15px; }
+    .board-empty i { font-size: 48px; color: #ddd6fe; display: block; margin-bottom: 14px; }
+    body.dark-mode .board-empty { color: #6b7280; }
+
+    .board-footer { display: flex; justify-content: center; align-items: center; padding: 18px 24px; border-top: 1px solid #ede9fe; gap: 6px; }
+    body.dark-mode .board-footer { border-top-color: #2a2040; }
+    .page-btn { width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid #ddd6fe; background: #fff; color: #6d28d9; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+    .page-btn:hover, .page-btn.active { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+    body.dark-mode .page-btn { background: #1a1030; border-color: #3b2d6e; color: #a78bfa; }
+
+    .write-btn { position: absolute; bottom: 18px; right: 24px; display: flex; align-items: center; gap: 7px; background: #7c3aed; color: #fff; font-size: 14px; font-weight: 700; font-family: "Poppins", sans-serif; padding: 10px 20px; border-radius: 50px; border: none; cursor: pointer; transition: background 0.2s, transform 0.15s; z-index: 2; }
+    .write-btn:hover { background: #6d28d9; transform: translateY(-2px); }
+    .write-btn i { font-size: 18px; }
+
+    #login-alert { display: none; position: absolute; bottom: 70px; right: 24px; background: #1f2937; color: #fff; font-size: 13px; font-weight: 600; padding: 10px 18px; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.2); z-index: 10; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <header id="header">
+    <nav class="nav-menu">
+      <ul>
+        <li><a href="index.html"><i class="bx bx-home"></i><span>홈</span></a></li>
+        <li><a href="login.html"><i class="bx bx-log-in"></i><span>로그인</span></a></li>
+        <li><a href="user_info.html"><i class="bx bx-user"></i><span>회원정보</span></a></li>
+        <li><a href="buysell.html"><i class="bx bx-line-chart"></i><span>투자</span></a></li>
+        <li><a href="invest_list.html"><i class="bx bx-book-content"></i><span>투자종목</span></a></li>
+        <li><a href="community.html"><i class="bx bx-chat"></i><span>커뮤니티</span></a></li>
+        <li><a href="guide.html"><i class="bx bx-help-circle"></i><span>가이드</span></a></li>
+        <li><a href="theme.html"><i class="bx bx-palette"></i><span>테마변경</span></a></li>
+        <li><a href="developer.html"><i class="bx bx-code-alt"></i><span>개발자</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="content">
+    <h1 class="page-title">커뮤니티</h1>
+    <p class="page-subtitle">투자 정보와 의견을 자유롭게 나눠보세요.</p>
+    <div class="board-section">
+      <div class="board-header">
+        <span class="col-num">번호</span>
+        <span>제목</span>
+        <span>글쓴이</span>
+        <span>작성일</span>
+        <span class="col-like"><i class="bx bx-like"></i> 추천</span>
+      </div>
+      <div id="post-list"></div>
+      <div class="board-footer" id="pagination"></div>
+      <button class="write-btn" onclick="goWrite()"><i class="bx bx-pencil"></i> 글쓰기</button>
+      <div id="login-alert">로그인 후 이용 가능합니다.</div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://hwiyygwtgptlhnojftwe.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3aXl5Z3d0Z3B0bGhub2pmdHdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3NDY3MTksImV4cCI6MjA5NjMyMjcxOX0.KExN3Po1BCr4P2k6-A9S59cgGBwbsEsnc9ZgsAzdGDU';
+    const { createClient } = supabase;
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    if (localStorage.getItem('algodive-theme') === 'dark') document.body.classList.add('dark-mode');
+
+    const PAGE_SIZE = 15;
+    let currentPage = 1;
+    let totalCount = 0;
+
+    function formatDate(str) {
+      const d = new Date(str);
+      return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    async function loadPosts(page) {
+      const from = (page - 1) * PAGE_SIZE;
+      const to = from + PAGE_SIZE - 1;
+      const { data, error, count } = await sb.from('posts')
+        .select('*', { count: 'exact' })
+        .order('created_at', { ascending: false })
+        .range(from, to);
+
+      const list = document.getElementById('post-list');
+      if (error || !data || data.length === 0) {
+        list.innerHTML = `<div class="board-empty"><i class="bx bx-message-square-dots"></i>아직 작성된 게시글이 없습니다.<br>첫 번째 글을 작성해보세요!</div>`;
+        document.getElementById('pagination').innerHTML = '<button class="page-btn active">1</button>';
+        return;
+      }
+
+      totalCount = count;
+
+      // post_likes 테이블에서 실시간 추천수 집계
+      const postIds = data.map(p => p.id);
+      const { data: likesData } = await sb
+        .from('post_likes')
+        .select('post_id')
+        .in('post_id', postIds);
+
+      const likesMap = {};
+      if (likesData) {
+        likesData.forEach(row => {
+          likesMap[row.post_id] = (likesMap[row.post_id] || 0) + 1;
+        });
+      }
+
+      list.innerHTML = data.map((post, i) => {
+        const num = totalCount - from - i;
+        const realLikes = likesMap[post.id] ?? post.likes ?? 0;
+        const commentBadge = post.comment_count > 0 ? `<span class="comment-count">[${post.comment_count}]</span>` : '';
+        return `
+          <div class="post-row" onclick="location.href='post.html?id=${post.id}'">
+            <div class="post-num">${num}</div>
+            <div class="post-title-cell">${escHtml(post.title)}${commentBadge}</div>
+            <div class="post-author">${escHtml(post.author_name)}</div>
+            <div class="post-date">${formatDate(post.created_at)}</div>
+            <div class="post-likes">${realLikes}</div>
+          </div>`;
+      }).join('');
+
+      renderPagination(count);
+    }
+
+    function renderPagination(total) {
+      const totalPages = Math.ceil(total / PAGE_SIZE);
+      const pg = document.getElementById('pagination');
+      pg.innerHTML = '';
+      for (let i = 1; i <= totalPages; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
+        btn.textContent = i;
+        btn.onclick = () => { currentPage = i; loadPosts(i); };
+        pg.appendChild(btn);
+      }
+    }
+
+    function escHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    async function goWrite() {
+      const { data } = await sb.auth.getSession();
+      if (data.session) {
+        window.location.href = 'write.html';
+      } else {
+        const al = document.getElementById('login-alert');
+        al.style.display = 'block';
+        setTimeout(() => { al.style.display = 'none'; }, 2500);
+      }
+    }
+
+    loadPosts(1);
+  </script>
+  <script src="assets.js"></script>
+</body>
+</html>
+
+
+
+

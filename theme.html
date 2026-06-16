@@ -1,0 +1,596 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>테마 변경 - Algo Dive</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Raleway:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { width: 100%; height: 100%; }
+
+    body {
+      font-family: "Poppins", "Noto Sans KR", sans-serif;
+      background: var(--site-background-image) top right no-repeat;
+      background-size: cover;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.65);
+      z-index: 0;
+    }
+
+    /* ===== 다크모드 body ===== */
+    body.dark-mode {
+      background: var(--site-background-image) top right no-repeat;
+      background-size: cover;
+    }
+
+    body.dark-mode::before {
+      background: rgba(10, 10, 20, 0.88);
+    }
+
+    a { text-decoration: none; }
+
+    /* ===== 사이드바 ===== */
+    #header {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 80px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 15px 12px;
+    }
+
+    .nav-menu ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+    .nav-menu a {
+      display: flex;
+      align-items: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 50px;
+      background: #f0edf8;
+      color: #6d28d9;
+      padding: 0 18px;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: width 0.3s ease, background 0.3s ease, color 0.3s ease;
+    }
+
+    .nav-menu a i { font-size: 22px; flex-shrink: 0; line-height: 1; }
+
+    .nav-menu a span {
+      display: inline-block;
+      padding-left: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      color: #fff;
+    }
+
+    .nav-menu a:hover,
+    .nav-menu .active {
+      width: 140px;
+      background: #7c3aed;
+      color: #fff;
+    }
+
+    .nav-menu a:hover span,
+    .nav-menu .active span { opacity: 1; }
+
+    /* 다크모드 사이드바 */
+    body.dark-mode .nav-menu a {
+      background: #2a2040;
+      color: #a78bfa;
+    }
+
+    body.dark-mode .nav-menu a:hover,
+    body.dark-mode .nav-menu .active {
+      background: #7c3aed;
+      color: #fff;
+    }
+
+    /* ===== 메인 콘텐츠 ===== */
+    .content {
+      position: relative;
+      z-index: 1;
+      margin-left: 80px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 60px 40px;
+    }
+
+    /* 페이지 제목 */
+    .page-title {
+      font-family: "Raleway", sans-serif;
+      font-size: 64px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #9d4edd, #4361ee, #4cc9f0, #06d6a0, #ffd166);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+
+    .page-subtitle {
+      font-size: 20px;
+      color: #6b7280;
+      margin-bottom: 56px;
+    }
+
+    body.dark-mode .page-subtitle {
+      color: #9ca3af;
+    }
+
+    /* ===== 테마 카드 영역 ===== */
+    .themes-wrapper {
+      display: flex;
+      gap: 60px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      margin-bottom: 48px;
+    }
+
+    .theme-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      cursor: pointer;
+    }
+
+    .theme-label {
+      font-size: 24px;
+      font-weight: 700;
+      color: #374151;
+      font-family: "Raleway", sans-serif;
+    }
+
+    body.dark-mode .theme-label {
+      color: #e5e7eb;
+    }
+
+    /* 미리보기 프레임 */
+    .theme-preview {
+      width: 480px;
+      height: 320px;
+      border-radius: 16px;
+      border: 3px solid transparent;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+      position: relative;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .theme-preview:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(124, 58, 237, 0.18);
+    }
+
+    .theme-preview.selected {
+      border-color: #7c3aed;
+      box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.25), 0 16px 40px rgba(124, 58, 237, 0.2);
+    }
+
+    /* 선택 체크 배지 */
+    .check-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #7c3aed;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 10;
+    }
+
+    .theme-preview.selected .check-badge {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ===========================
+       라이트모드 미리보기 내용
+    =========================== */
+    .preview-light {
+      width: 100%;
+      height: 100%;
+      background: #fff;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .prev-sidebar {
+      width: 36px;
+      background: #f0edf8;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 5px;
+      flex-shrink: 0;
+    }
+
+    .prev-sidebar-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #ede9fe;
+    }
+
+    .prev-sidebar-dot.active-dot {
+      background: #7c3aed;
+    }
+
+    .prev-hero-light {
+      flex: 1;
+      background: linear-gradient(135deg, #faf9ff 60%, #ede9fe 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 28px;
+      position: relative;
+    }
+
+    .prev-title {
+      font-family: "Raleway", sans-serif;
+      font-size: 30px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #7b0d91, #1a3fa8, #0e7a5e, #8b0000);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .prev-sub {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 14px;
+    }
+
+    .prev-sub span { color: #7c3aed; font-weight: 600; }
+
+    .prev-btn {
+      display: inline-block;
+      background: #7c3aed;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 16px;
+      border-radius: 20px;
+      width: fit-content;
+    }
+
+    /* ===========================
+       다크모드 미리보기 내용
+    =========================== */
+    .preview-dark {
+      width: 100%;
+      height: 100%;
+      background: #0d0d1a;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .prev-sidebar-dark {
+      width: 36px;
+      background: #1a1030;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 5px;
+      flex-shrink: 0;
+    }
+
+    .prev-sidebar-dot-dark {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #2a2040;
+    }
+
+    .prev-sidebar-dot-dark.active-dot {
+      background: #7c3aed;
+    }
+
+    .prev-hero-dark {
+      flex: 1;
+      background: linear-gradient(135deg, #0d0d1a 60%, #1a0a2e 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    .prev-title-dark {
+      font-family: "Raleway", sans-serif;
+      font-size: 30px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #c084fc, #818cf8, #34d399, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .prev-sub-dark {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-bottom: 14px;
+    }
+
+    .prev-sub-dark span { color: #a78bfa; font-weight: 600; }
+
+    .prev-btn-dark {
+      display: inline-block;
+      background: #7c3aed;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 16px;
+      border-radius: 20px;
+      width: fit-content;
+    }
+
+    /* ===== 적용 버튼 ===== */
+    .apply-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-apply {
+      background: #7c3aed;
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 16px 68px;
+      font-size: 20px;
+      font-weight: 700;
+      font-family: "Poppins", sans-serif;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(124, 58, 237, 0.3);
+    }
+
+    .btn-apply:hover {
+      background: #6d28d9;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(124, 58, 237, 0.45);
+    }
+
+    .btn-apply:active {
+      transform: translateY(0);
+    }
+
+    .current-theme-text {
+      font-size: 14px;
+      color: #9ca3af;
+    }
+
+    body.dark-mode .current-theme-text {
+      color: #6b7280;
+    }
+
+    /* 적용 완료 토스트 */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #7c3aed;
+      color: #fff;
+      padding: 12px 28px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: "Poppins", sans-serif;
+      box-shadow: 0 8px 24px rgba(124, 58, 237, 0.35);
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 9999;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1100px) {
+      .content { margin-left: 0; padding: 80px 20px 40px 20px; }
+      .page-title { font-size: 44px; }
+      .themes-wrapper { gap: 32px; }
+      .theme-preview { width: 360px; height: 240px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 사이드바 -->
+  <header id="header">
+    <nav class="nav-menu">
+      <ul>
+        <li><a href="index.html"><i class="bx bx-home"></i><span>홈</span></a></li>
+        <li><a href="login.html"><i class="bx bx-log-in"></i><span>로그인</span></a></li>
+        <li><a href="user_info.html"><i class="bx bx-user"></i><span>회원정보</span></a></li>
+        <li><a href="buysell.html"><i class="bx bx-line-chart"></i><span>투자</span></a></li>
+        <li><a href="invest_list.html"><i class="bx bx-book-content"></i><span>투자종목</span></a></li>
+        <li><a href="community.html"><i class="bx bx-chat"></i><span>커뮤니티</span></a></li>
+        <li><a href="guide.html"><i class="bx bx-help-circle"></i><span>가이드</span></a></li>
+        <li><a href="theme.html"><i class="bx bx-palette"></i><span>테마변경</span></a></li>
+        <li><a href="developer.html"><i class="bx bx-code-alt"></i><span>개발자</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- 콘텐츠 -->
+  <div class="content">
+
+    <h1 class="page-title">테마 변경</h1>
+    <p class="page-subtitle">원하는 테마를 선택하고 적용하세요.</p>
+
+    <div class="themes-wrapper">
+
+      <!-- 라이트 모드 -->
+      <div class="theme-option">
+        <div class="theme-label">☀️ 라이트 모드</div>
+        <div class="theme-preview selected" id="preview-light" onclick="selectTheme('light')">
+          <div class="check-badge"><i class="bx bx-check"></i></div>
+          <div class="preview-light">
+            <!-- 미니 사이드바 -->
+            <div class="prev-sidebar">
+              <div class="prev-sidebar-dot active-dot"></div>
+              <div class="prev-sidebar-dot"></div>
+              <div class="prev-sidebar-dot"></div>
+              <div class="prev-sidebar-dot"></div>
+              <div class="prev-sidebar-dot"></div>
+            </div>
+            <!-- 히어로 영역 -->
+            <div class="prev-hero-light">
+              <div class="prev-title">Algo Dive</div>
+              <div class="prev-sub">모의투자는 <span>알고다이브</span></div>
+              <div class="prev-btn">로그인</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 다크 모드 -->
+      <div class="theme-option">
+        <div class="theme-label">🌙 다크 모드</div>
+        <div class="theme-preview" id="preview-dark" onclick="selectTheme('dark')">
+          <div class="check-badge"><i class="bx bx-check"></i></div>
+          <div class="preview-dark">
+            <!-- 미니 사이드바 -->
+            <div class="prev-sidebar-dark">
+              <div class="prev-sidebar-dot-dark active-dot"></div>
+              <div class="prev-sidebar-dot-dark"></div>
+              <div class="prev-sidebar-dot-dark"></div>
+              <div class="prev-sidebar-dot-dark"></div>
+              <div class="prev-sidebar-dot-dark"></div>
+            </div>
+            <!-- 히어로 영역 -->
+            <div class="prev-hero-dark">
+              <div class="prev-title-dark">Algo Dive</div>
+              <div class="prev-sub-dark">모의투자는 <span>알고다이브</span></div>
+              <div class="prev-btn-dark">로그인</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 적용 버튼 -->
+    <div class="apply-wrap">
+      <button class="btn-apply" onclick="applyTheme()">✓ 적용하기</button>
+      <span class="current-theme-text" id="current-theme-text">현재 선택: 라이트 모드</span>
+    </div>
+
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div class="toast" id="toast">테마가 적용되었습니다!</div>
+
+  <script>
+    // 현재 선택된 테마
+    let selectedTheme = localStorage.getItem('algodive-theme') || 'light';
+
+    // 초기화: 저장된 테마 반영
+    function init() {
+      applyThemeToPage(selectedTheme);
+      updateSelection(selectedTheme);
+    }
+
+    function selectTheme(theme) {
+      selectedTheme = theme;
+      updateSelection(theme);
+    }
+
+    function updateSelection(theme) {
+      const lightPreview = document.getElementById('preview-light');
+      const darkPreview = document.getElementById('preview-dark');
+      const text = document.getElementById('current-theme-text');
+
+      lightPreview.classList.remove('selected');
+      darkPreview.classList.remove('selected');
+
+      if (theme === 'light') {
+        lightPreview.classList.add('selected');
+        text.textContent = '현재 선택: 라이트 모드';
+      } else {
+        darkPreview.classList.add('selected');
+        text.textContent = '현재 선택: 다크 모드';
+      }
+    }
+
+    function applyThemeToPage(theme) {
+      if (theme === 'dark') {
+        document.body.classList.add('dark-mode');
+      } else {
+        document.body.classList.remove('dark-mode');
+      }
+    }
+
+    function applyTheme() {
+      // localStorage에 저장
+      localStorage.setItem('algodive-theme', selectedTheme);
+
+      // 현재 페이지에 즉시 적용
+      applyThemeToPage(selectedTheme);
+
+      // 토스트 표시
+      const toast = document.getElementById('toast');
+      const themeName = selectedTheme === 'dark' ? '다크 모드' : '라이트 모드';
+      toast.textContent = `✓ ${themeName}가 적용되었습니다!`;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // 페이지 로드 시 초기화
+    init();
+  </script>
+
+  <script src="assets.js"></script>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,1263 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>친구 목록 - Algo Dive</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Raleway:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; min-height: 100%; }
+
+    body {
+      font-family: "Poppins", "Noto Sans KR", sans-serif;
+      background: var(--site-background-image) top right no-repeat;
+      background-size: cover;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.65);
+      z-index: 0;
+    }
+
+    body.dark-mode::before { background: rgba(10, 10, 20, 0.88); }
+    a { text-decoration: none; }
+    button, input { font: inherit; }
+
+    #header {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 80px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 15px 12px;
+    }
+
+    .nav-menu ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+    .nav-menu a {
+      display: flex;
+      align-items: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 50px;
+      background: #f0edf8;
+      color: #6d28d9;
+      padding: 0 18px;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: width 0.3s ease, background 0.3s ease, color 0.3s ease;
+    }
+
+    .nav-menu a i { font-size: 22px; flex-shrink: 0; line-height: 1; }
+
+    .nav-menu a span {
+      display: inline-block;
+      padding-left: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      color: #fff;
+    }
+
+    .nav-menu a:hover,
+    .nav-menu .active { width: 140px; background: #7c3aed; color: #fff; }
+    .nav-menu a:hover span,
+    .nav-menu .active span { opacity: 1; }
+
+    body.dark-mode .nav-menu a { background: #2a2040; color: #a78bfa; }
+    body.dark-mode .nav-menu a:hover,
+    body.dark-mode .nav-menu .active { background: #7c3aed; color: #fff; }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      margin-left: 80px;
+      min-height: 100vh;
+      padding: 56px 44px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .friends-page {
+      width: 100%;
+      max-width: 1040px;
+    }
+
+    .page-title {
+      font-family: "Raleway", sans-serif;
+      font-size: 42px;
+      font-weight: 700;
+      background: linear-gradient(90deg,#7b0d91,#1a3fa8,#0e7a5e,#5c6e00,#8b3a00,#8b0000);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+    }
+
+    .page-subtitle {
+      font-size: 15px;
+      color: #6b7280;
+      margin-bottom: 24px;
+    }
+
+    body.dark-mode .page-subtitle { color: #9ca3af; }
+
+    .back-user-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 17px;
+      margin-bottom: 18px;
+      border-radius: 50px;
+      border: 1.5px solid #ddd6fe;
+      background: rgba(255,255,255,0.9);
+      color: #6d28d9;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(124,58,237,0.1);
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .back-user-button:hover {
+      background: #ede9fe;
+      transform: translateY(-1px);
+    }
+
+    .back-user-button i { font-size: 18px; }
+    body.dark-mode .back-user-button {
+      background: #2a2040;
+      border-color: #3b2d6e;
+      color: #a78bfa;
+    }
+    body.dark-mode .back-user-button:hover { background: #3b2d6e; }
+
+    .friends-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #ede9fe;
+      border-radius: 18px;
+      box-shadow: 0 8px 40px rgba(124, 58, 237, 0.13);
+      overflow: hidden;
+    }
+
+    body.dark-mode .friends-card {
+      background: rgba(20, 15, 40, 0.95);
+      border-color: #3b2d6e;
+    }
+
+    .friends-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 22px;
+      border-bottom: 1px solid #ede9fe;
+      background: #f5f3ff;
+    }
+
+    body.dark-mode .friends-toolbar {
+      background: #1a1030;
+      border-bottom-color: #3b2d6e;
+    }
+
+    .search-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 180px;
+      height: 42px;
+      padding: 0 14px;
+      border: 1.5px solid #ddd6fe;
+      border-radius: 12px;
+      background: #fff;
+      color: #6b7280;
+    }
+
+    body.dark-mode .search-box {
+      background: #120d24;
+      border-color: #3b2d6e;
+      color: #a78bfa;
+    }
+
+    .search-box i { font-size: 20px; }
+    .search-box input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #374151;
+      font-size: 14px;
+    }
+
+    body.dark-mode .search-box input { color: #e5e7eb; }
+    .search-box input::placeholder { color: #9ca3af; }
+
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid #ede9fe;
+    }
+
+    body.dark-mode .filter-tabs {
+      background: #120d24;
+      border-color: #3b2d6e;
+    }
+
+    .filter-tab {
+      min-width: 76px;
+      height: 34px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #6b7280;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .filter-tab.active {
+      background: #7c3aed;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(124,58,237,0.24);
+    }
+
+    body.dark-mode .filter-tab { color: #a78bfa; }
+
+    .btn-add {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 42px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 50px;
+      background: #7c3aed;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(124,58,237,0.28);
+      transition: background 0.2s, transform 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-add:hover { background: #6d28d9; transform: translateY(-1px); }
+    .btn-add i { font-size: 18px; }
+
+    .friends-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      background: #ede9fe;
+      border-bottom: 1px solid #ede9fe;
+    }
+
+    body.dark-mode .friends-summary {
+      background: #3b2d6e;
+      border-bottom-color: #3b2d6e;
+    }
+
+    .summary-item {
+      padding: 18px 22px;
+      background: rgba(255,255,255,0.76);
+    }
+
+    body.dark-mode .summary-item { background: rgba(20,15,40,0.88); }
+    .summary-label { display: block; font-size: 12px; font-weight: 700; color: #9ca3af; margin-bottom: 5px; }
+    .summary-value { font-size: 24px; font-weight: 700; color: #3b0764; }
+    body.dark-mode .summary-value { color: #e9d5ff; }
+
+    .friends-list { min-height: 420px; }
+
+    .friend-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 22px;
+      border-bottom: 1px solid #f0edf8;
+      transition: background 0.15s;
+    }
+
+    .friend-row:last-child { border-bottom: none; }
+    .friend-row:hover { background: #f5f3ff; }
+    body.dark-mode .friend-row { border-bottom-color: #2a2040; }
+    body.dark-mode .friend-row:hover { background: #1a1030; }
+
+    .avatar-wrap {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 19px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #7c3aed, #38bdf8);
+      box-shadow: 0 4px 14px rgba(124,58,237,0.18);
+    }
+
+    .status-dot {
+      position: absolute;
+      right: 1px;
+      bottom: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      background: #9ca3af;
+    }
+
+    .status-dot.online { background: #22c55e; }
+    .status-dot.busy { background: #f59e0b; }
+    .status-dot.offline { background: #9ca3af; }
+    .status-dot.pending { background: #7c3aed; }
+    body.dark-mode .status-dot { border-color: #140f28; }
+
+    .friend-main { min-width: 0; }
+
+    .friend-name-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      margin-bottom: 4px;
+    }
+
+    .friend-name {
+      color: #1f2937;
+      font-size: 15px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    body.dark-mode .friend-name { color: #e5e7eb; }
+
+    .friend-badge {
+      flex-shrink: 0;
+      padding: 3px 8px;
+      border-radius: 50px;
+      background: #ede9fe;
+      color: #6d28d9;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    body.dark-mode .friend-badge {
+      background: #2a2040;
+      color: #a78bfa;
+    }
+
+    .friend-message {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #6b7280;
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .friend-message i { color: #7c3aed; font-size: 15px; }
+    body.dark-mode .friend-message { color: #9ca3af; }
+    body.dark-mode .friend-message i { color: #a78bfa; }
+
+    .friend-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #9ca3af;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    .icon-btn i { font-size: 21px; }
+    .icon-btn:hover {
+      background: #ede9fe;
+      border-color: #ddd6fe;
+      color: #7c3aed;
+    }
+
+    .icon-btn:disabled {
+      cursor: default;
+      color: #a78bfa;
+      background: #f5f3ff;
+      border-color: #ede9fe;
+    }
+
+    body.dark-mode .icon-btn { color: #9ca3af; }
+    body.dark-mode .icon-btn:hover {
+      background: #2a2040;
+      border-color: #3b2d6e;
+      color: #a78bfa;
+    }
+
+    .request-btn.accept:hover {
+      background: #dcfce7;
+      border-color: #bbf7d0;
+      color: #16a34a;
+    }
+
+    .request-btn.reject:hover {
+      background: #fee2e2;
+      border-color: #fecaca;
+      color: #dc2626;
+    }
+
+    .action-menu {
+      position: absolute;
+      top: 44px;
+      right: 0;
+      min-width: 118px;
+      padding: 6px;
+      border: 1px solid #ede9fe;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 12px 28px rgba(31,41,55,0.16);
+      z-index: 20;
+      display: none;
+    }
+
+    .action-menu.open { display: block; }
+
+    .menu-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #dc2626;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .menu-btn:hover { background: #fee2e2; }
+
+    body.dark-mode .action-menu {
+      background: #120d24;
+      border-color: #3b2d6e;
+    }
+
+    body.dark-mode .menu-btn:hover { background: #2a2040; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(17, 24, 39, 0.45);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      border: 1px solid #ede9fe;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.97);
+      box-shadow: 0 18px 48px rgba(31,41,55,0.24);
+      overflow: hidden;
+    }
+
+    body.dark-mode .modal-card {
+      background: #140f28;
+      border-color: #3b2d6e;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px;
+      border-bottom: 1px solid #ede9fe;
+      background: #f5f3ff;
+    }
+
+    body.dark-mode .modal-header {
+      background: #1a1030;
+      border-bottom-color: #3b2d6e;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #3b0764;
+    }
+
+    body.dark-mode .modal-title { color: #e9d5ff; }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: #9ca3af;
+      cursor: pointer;
+    }
+
+    .modal-close i { font-size: 22px; }
+    .modal-close:hover { background: #ede9fe; color: #7c3aed; }
+    body.dark-mode .modal-close:hover { background: #2a2040; color: #a78bfa; }
+
+    .modal-body { padding: 20px; }
+
+    .add-search-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .email-input {
+      flex: 1;
+      height: 42px;
+      border: 1.5px solid #ddd6fe;
+      border-radius: 12px;
+      padding: 0 13px;
+      outline: none;
+      color: #374151;
+      background: #fff;
+    }
+
+    body.dark-mode .email-input {
+      background: #120d24;
+      border-color: #3b2d6e;
+      color: #e5e7eb;
+    }
+
+    .btn-search-user {
+      height: 42px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 12px;
+      background: #7c3aed;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .add-result {
+      min-height: 74px;
+      border: 1px dashed #ddd6fe;
+      border-radius: 14px;
+      padding: 14px;
+      color: #6b7280;
+      font-size: 13px;
+    }
+
+    body.dark-mode .add-result {
+      border-color: #3b2d6e;
+      color: #9ca3af;
+    }
+
+    .found-user {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .found-user-name {
+      display: block;
+      color: #1f2937;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    body.dark-mode .found-user-name { color: #e5e7eb; }
+
+    .found-user-email { color: #9ca3af; font-size: 12px; }
+
+    .btn-send-request {
+      flex-shrink: 0;
+      height: 36px;
+      padding: 0 13px;
+      border: none;
+      border-radius: 50px;
+      background: #ede9fe;
+      color: #6d28d9;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      z-index: 240;
+      transform: translateX(-50%);
+      display: none;
+      padding: 11px 18px;
+      border-radius: 50px;
+      background: #1f2937;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(31,41,55,0.24);
+    }
+
+    .toast.open { display: block; }
+
+    .empty-state {
+      display: none;
+      padding: 78px 24px;
+      text-align: center;
+      color: #9ca3af;
+      font-size: 15px;
+    }
+
+    .empty-state i {
+      display: block;
+      margin-bottom: 14px;
+      font-size: 52px;
+      color: #ddd6fe;
+    }
+
+    body.dark-mode .empty-state i { color: #3b2d6e; }
+
+    @media (max-width: 900px) {
+      .content { padding: 40px 24px 40px 20px; }
+      .friends-toolbar { flex-wrap: wrap; }
+      .search-box { flex-basis: 100%; }
+      .filter-tabs { flex: 1; }
+      .filter-tab { flex: 1; min-width: 0; }
+    }
+
+    @media (max-width: 680px) {
+      #header {
+        width: 100%;
+        height: auto;
+        bottom: auto;
+        flex-direction: row;
+        padding: 10px;
+      }
+
+      .nav-menu ul { flex-direction: row; flex-wrap: wrap; gap: 6px; justify-content: center; }
+      .nav-menu a { width: 44px; height: 44px; padding: 0 13px; }
+      .nav-menu a:hover,
+      .nav-menu .active { width: 118px; }
+
+      .content {
+        margin-left: 0;
+        padding: 108px 16px 28px;
+        align-items: stretch;
+      }
+
+      .page-title { font-size: 34px; }
+      .friends-summary { grid-template-columns: 1fr; }
+      .summary-item { padding: 14px 18px; }
+      .friend-row {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 12px;
+        padding: 15px 16px;
+      }
+      .friend-actions { grid-column: 2; justify-content: flex-start; }
+      .btn-add { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header id="header">
+    <nav class="nav-menu">
+      <ul>
+        <li><a href="index.html"><i class="bx bx-home"></i><span>홈</span></a></li>
+        <li><a href="login.html"><i class="bx bx-log-in"></i><span>로그인</span></a></li>
+        <li><a href="user_info.html"><i class="bx bx-user"></i><span>회원정보</span></a></li>
+        <li><a href="buysell.html"><i class="bx bx-line-chart"></i><span>투자</span></a></li>
+        <li><a href="invest_list.html"><i class="bx bx-book-content"></i><span>투자종목</span></a></li>
+        <li><a href="community.html"><i class="bx bx-chat"></i><span>커뮤니티</span></a></li>
+        <li><a href="#"><i class="bx bx-help-circle"></i><span>가이드</span></a></li>
+        <li><a href="theme.html"><i class="bx bx-palette"></i><span>테마변경</span></a></li>
+        <li><a href="developer.html"><i class="bx bx-code-alt"></i><span>개발자</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="content">
+    <section class="friends-page">
+      <h1 class="page-title">친구 목록</h1>
+      <p class="page-subtitle">함께 투자하는 친구들의 접속 상태와 활동을 확인해보세요.</p>
+      <a href="user_info.html" class="back-user-button">
+        <i class="bx bx-arrow-back"></i>
+        회원정보로 돌아가기
+      </a>
+
+      <div class="friends-card">
+        <div class="friends-toolbar">
+          <label class="search-box" for="friend-search">
+            <i class="bx bx-search"></i>
+            <input id="friend-search" type="search" placeholder="친구 검색하기">
+          </label>
+
+          <div class="filter-tabs" aria-label="친구 필터">
+            <button class="filter-tab active" type="button" data-filter="online">온라인</button>
+            <button class="filter-tab" type="button" data-filter="all">모두</button>
+            <button class="filter-tab" type="button" data-filter="pending">요청</button>
+          </div>
+
+          <button class="btn-add" id="open-add-modal" type="button">
+            <i class="bx bx-user-plus"></i>
+            친구 추가하기
+          </button>
+        </div>
+
+        <div class="friends-summary">
+          <div class="summary-item">
+            <span class="summary-label">전체 친구</span>
+            <strong class="summary-value" id="total-count">0</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">온라인</span>
+            <strong class="summary-value" id="online-count">0</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">받은 요청</span>
+            <strong class="summary-value" id="pending-count">0</strong>
+          </div>
+        </div>
+
+        <div class="friends-list" id="friends-list"></div>
+        <div class="empty-state" id="empty-state">
+          <i class="bx bx-user-x"></i>
+          조건에 맞는 친구가 없습니다.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="add-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+      <div class="modal-header">
+        <strong class="modal-title" id="add-modal-title">친구 추가하기</strong>
+        <button class="modal-close" type="button" id="close-add-modal" aria-label="닫기">
+          <i class="bx bx-x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="add-search-row">
+          <input class="email-input" id="add-email" type="email" placeholder="이메일을 입력하세요">
+          <button class="btn-search-user" id="add-email-ready" type="button">검색</button>
+        </div>
+        <div class="add-result" id="add-result">
+          서버 검색 연동 전까지는 이메일 입력 화면만 준비되어 있습니다.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // ── Supabase 초기화 ──────────────────────────────────────
+    const SUPABASE_URL = 'https://hwiyygwtgptlhnojftwe.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3aXl5Z3d0Z3B0bGhub2pmdHdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3NDY3MTksImV4cCI6MjA5NjMyMjcxOX0.KExN3Po1BCr4P2k6-A9S59cgGBwbsEsnc9ZgsAzdGDU';
+    const { createClient } = supabase;
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    if (localStorage.getItem('algodive-theme') === 'dark') {
+      document.body.classList.add('dark-mode');
+    }
+
+    let friends = [];
+    let currentUserId = null;
+
+    const stateText = {
+      online: '온라인',
+      busy: '자리 비움',
+      offline: '오프라인',
+      pending: '요청 대기',
+      sent: '요청 보냄'
+    };
+
+    let currentFilter = 'online';
+    const listEl = document.getElementById('friends-list');
+    const emptyEl = document.getElementById('empty-state');
+    const searchEl = document.getElementById('friend-search');
+    const addModal = document.getElementById('add-modal');
+    const addEmail = document.getElementById('add-email');
+    const addResult = document.getElementById('add-result');
+    const toast = document.getElementById('toast');
+
+    function getInitials(name) {
+      return name
+        .replace(/[^\w가-힣]/g, '')
+        .slice(0, 2)
+        .toUpperCase();
+    }
+
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function updateSummary() {
+      document.getElementById('total-count').textContent = friends.filter(friend => friend.kind === 'friend').length;
+      document.getElementById('online-count').textContent = friends.filter(friend => friend.status === 'online').length;
+      document.getElementById('pending-count').textContent = friends.filter(friend => friend.kind === 'received').length;
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('open');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove('open'), 1800);
+    }
+
+    function getVisibleFriends() {
+      const query = searchEl.value.trim().toLowerCase();
+      return friends.filter(friend => {
+        const matchesFilter =
+          currentFilter === 'all'
+            ? friend.status !== 'pending' && friend.status !== 'sent'  // 요청 관련은 '요청' 탭에서만
+            : currentFilter === 'pending'
+              ? friend.status === 'pending' || friend.status === 'sent' // '요청' 탭: 받은요청+보낸요청
+              : friend.status === currentFilter;
+        const matchesSearch =
+          friend.name.toLowerCase().includes(query) ||
+          friend.message.toLowerCase().includes(query) ||
+          friend.badge.toLowerCase().includes(query);
+        return matchesFilter && matchesSearch;
+      });
+    }
+
+    function renderFriends() {
+      const visibleFriends = getVisibleFriends();
+      emptyEl.style.display = visibleFriends.length ? 'none' : 'block';
+      listEl.innerHTML = visibleFriends.map(friend => `
+        <article class="friend-row" data-friend-id="${escHtml(friend.id)}">
+          <div class="avatar-wrap" aria-hidden="true">
+            <div class="avatar">${escHtml(getInitials(friend.name))}</div>
+            <span class="status-dot ${friend.status}"></span>
+          </div>
+          <div class="friend-main">
+            <div class="friend-name-line">
+              <strong class="friend-name">${escHtml(friend.name)}</strong>
+              <span class="friend-badge">${escHtml(friend.badge)}</span>
+            </div>
+            <div class="friend-message">
+              <i class="bx bx-radio-circle-marked"></i>
+              <span>${escHtml(stateText[friend.status])} · ${escHtml(friend.message)}</span>
+            </div>
+          </div>
+          ${friend.status === 'pending' ? renderRequestActions(friend) : friend.status === 'sent' ? renderSentActions(friend) : renderFriendActions(friend)}
+        </article>
+      `).join('');
+    }
+
+    function renderFriendActions(friend) {
+      return `
+        <div class="friend-actions">
+          <button class="icon-btn btn-profile" type="button" title="회원정보 보기" aria-label="${escHtml(friend.name)} 회원정보 보기" data-id="${escHtml(friend.id)}">
+            <i class="bx bx-user-circle"></i>
+          </button>
+          <button class="icon-btn btn-more" type="button" title="더 보기" aria-label="${escHtml(friend.name)} 더 보기" data-id="${escHtml(friend.id)}">
+            <i class="bx bx-dots-vertical-rounded"></i>
+          </button>
+          <div class="action-menu" id="menu-${escHtml(friend.id)}">
+            <button class="menu-btn btn-delete" type="button" data-id="${escHtml(friend.id)}">
+              <i class="bx bx-trash"></i>
+              삭제
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRequestActions(friend) {
+      return `
+        <div class="friend-actions">
+          <button class="icon-btn request-btn accept" type="button" title="수락" aria-label="${escHtml(friend.name)} 친구 요청 수락" data-id="${escHtml(friend.id)}">
+            <i class="bx bx-check"></i>
+          </button>
+          <button class="icon-btn request-btn reject" type="button" title="거절" aria-label="${escHtml(friend.name)} 친구 요청 거절" data-id="${escHtml(friend.id)}">
+            <i class="bx bx-x"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderSentActions(friend) {
+      return `
+        <div class="friend-actions">
+          <button class="icon-btn" type="button" title="요청 대기 중" aria-label="${escHtml(friend.name)} 요청 대기 중" disabled>
+            <i class="bx bx-time-five"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    function closeMenus() {
+      document.querySelectorAll('.action-menu.open').forEach(menu => menu.classList.remove('open'));
+    }
+
+    function goUserInfo(rowId) {
+      const target = friends.find(f => f.id === rowId);
+      const uid = target ? target.friendUserId : rowId;
+      window.location.href = `user_info.html?user_id=${encodeURIComponent(uid)}`;
+    }
+
+    async function findRelationshipRows(otherUserId) {
+      const [forward, reverse] = await Promise.all([
+        sb
+          .from('friends')
+          .select('id, user_id, friend_id, status')
+          .eq('user_id', currentUserId)
+          .eq('friend_id', otherUserId)
+          .in('status', ['pending', 'accepted']),
+        sb
+          .from('friends')
+          .select('id, user_id, friend_id, status')
+          .eq('user_id', otherUserId)
+          .eq('friend_id', currentUserId)
+          .in('status', ['pending', 'accepted']),
+      ]);
+
+      return [
+        ...(forward.data || []),
+        ...(reverse.data || []),
+      ];
+    }
+
+    // ── DB: 친구 목록 로드 ────────────────────────────────────
+    async function loadFriends() {
+      const { data: session } = await sb.auth.getSession();
+      currentUserId = session.session?.user?.id || null;
+      if (!currentUserId) {
+        friends = [];
+        renderFriends();
+        updateSummary();
+        return;
+      }
+
+      const [sentPending, receivedPending, outgoingAccepted, incomingAccepted] = await Promise.all([
+        sb
+          .from('friends')
+          .select('id, friend_id, status')
+          .eq('user_id', currentUserId)
+          .eq('status', 'pending'),
+        sb
+          .from('friends')
+          .select('id, user_id, status')
+          .eq('friend_id', currentUserId)
+          .eq('status', 'pending'),
+        sb
+          .from('friends')
+          .select('id, friend_id, status')
+          .eq('user_id', currentUserId)
+          .eq('status', 'accepted'),
+        sb
+          .from('friends')
+          .select('id, user_id, status')
+          .eq('friend_id', currentUserId)
+          .eq('status', 'accepted'),
+      ]);
+
+      if (sentPending.error || receivedPending.error || outgoingAccepted.error || incomingAccepted.error) {
+        showToast('친구 목록을 불러오지 못했습니다.');
+        return;
+      }
+
+      const sentRows = sentPending.data || [];
+      const receivedRows = receivedPending.data || [];
+      const acceptedRowsRaw = [
+        ...(outgoingAccepted.data || []).map(row => ({ id: row.id, friendUserId: row.friend_id })),
+        ...(incomingAccepted.data || []).map(row => ({ id: row.id, friendUserId: row.user_id })),
+      ];
+      const acceptedRows = Array.from(
+        new Map(acceptedRowsRaw.map(row => [row.friendUserId, row])).values()
+      );
+
+      const allIds = [
+        ...sentRows.map(row => row.friend_id),
+        ...receivedRows.map(row => row.user_id),
+        ...acceptedRows.map(row => row.friendUserId),
+      ];
+      let profiles = {};
+      if (allIds.length) {
+        const { data: pRows } = await sb
+          .from('profiles')
+          .select('id, email, asset')
+          .in('id', allIds);
+        (pRows || []).forEach(p => { profiles[p.id] = p; });
+      }
+
+      const toDisplayName = (uid) => {
+        const p = profiles[uid] || {};
+        return p.email ? p.email.split('@')[0] : uid.slice(0, 8);
+      };
+
+      const acceptedFriends = acceptedRows.map(row => ({
+        id: row.id,
+        friendUserId: row.friendUserId,
+        name: toDisplayName(row.friendUserId),
+        badge: '친구',
+        status: 'online',
+        kind: 'friend',
+        message: profiles[row.friendUserId]?.email || '',
+      }));
+
+      const sentFriends = sentRows.map(row => ({
+        id: row.id,
+        friendUserId: row.friend_id,
+        name: toDisplayName(row.friend_id),
+        badge: '요청 보냄',
+        status: 'sent',
+        kind: 'sent',
+        message: profiles[row.friend_id]?.email || '',
+      }));
+
+      const receivedFriends = receivedRows.map(row => ({
+        id: row.id,
+        friendUserId: row.user_id,
+        name: toDisplayName(row.user_id),
+        badge: '요청 대기',
+        status: 'pending',
+        kind: 'received',
+        message: profiles[row.user_id]?.email || '',
+      }));
+
+      friends = [...acceptedFriends, ...receivedFriends, ...sentFriends];
+
+      updateSummary();
+      renderFriends();
+    }
+
+    async function deleteFriend(rowId) {
+      const target = friends.find(f => f.id === rowId);
+      if (!target || target.kind !== 'friend') return;
+      const { error } = await sb.from('friends').delete().eq('id', rowId);
+      if (error) { showToast('삭제 중 오류가 발생했습니다.'); return; }
+      await loadFriends();
+      closeMenus();
+      showToast(`${target ? target.name : '친구'}님을 목록에서 삭제했습니다.`);
+    }
+
+    async function acceptRequest(rowId) {
+      const target = friends.find(f => f.id === rowId);
+      if (!target || target.kind !== 'received') return;
+
+      const relationships = await findRelationshipRows(target.friendUserId);
+      if (relationships.some(row => row.status === 'accepted')) {
+        await sb.from('friends').delete().eq('id', rowId);
+        await loadFriends();
+        showToast('이미 친구인 사용자입니다.');
+        return;
+      }
+
+      const { error } = await sb.from('friends').update({ status: 'accepted' }).eq('id', rowId);
+      if (error) { showToast('수락 중 오류가 발생했습니다.'); return; }
+
+      await sb
+        .from('friends')
+        .delete()
+        .eq('user_id', currentUserId)
+        .eq('friend_id', target.friendUserId)
+        .eq('status', 'pending');
+
+      await loadFriends();
+      showToast(`${target.name}님의 요청을 수락했습니다.`);
+    }
+
+    async function rejectRequest(rowId) {
+      const target = friends.find(f => f.id === rowId);
+      if (!target || target.kind !== 'received') return;
+      const { error } = await sb.from('friends').delete().eq('id', rowId);
+      if (error) { showToast('거절 중 오류가 발생했습니다.'); return; }
+      await loadFriends();
+      showToast(`${target ? target.name : '친구'}님의 요청을 거절했습니다.`);
+    }
+
+    function openAddModal() {
+      addModal.classList.add('open');
+      addModal.setAttribute('aria-hidden', 'false');
+      addEmail.value = '';
+      addResult.textContent = '추가할 사용자의 이메일을 입력하세요.';
+      addEmail.focus();
+    }
+
+    function closeAddModal() {
+      addModal.classList.remove('open');
+      addModal.setAttribute('aria-hidden', 'true');
+    }
+
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.filter-tab').forEach(item => item.classList.remove('active'));
+        tab.classList.add('active');
+        currentFilter = tab.dataset.filter;
+        renderFriends();
+      });
+    });
+
+    searchEl.addEventListener('input', renderFriends);
+
+    listEl.addEventListener('click', event => {
+      const profileBtn = event.target.closest('.btn-profile');
+      const moreBtn = event.target.closest('.btn-more');
+      const deleteBtn = event.target.closest('.btn-delete');
+      const acceptBtn = event.target.closest('.request-btn.accept');
+      const rejectBtn = event.target.closest('.request-btn.reject');
+
+      if (profileBtn) {
+        goUserInfo(profileBtn.dataset.id);
+        return;
+      }
+
+      if (moreBtn) {
+        const menu = document.getElementById(`menu-${moreBtn.dataset.id}`);
+        const willOpen = !menu.classList.contains('open');
+        closeMenus();
+        if (willOpen) menu.classList.add('open');
+        return;
+      }
+
+      if (deleteBtn) {
+        deleteFriend(deleteBtn.dataset.id);
+        return;
+      }
+
+      if (acceptBtn) {
+        acceptRequest(acceptBtn.dataset.id);
+        return;
+      }
+
+      if (rejectBtn) {
+        rejectRequest(rejectBtn.dataset.id);
+      }
+    });
+
+    document.addEventListener('click', event => {
+      if (!event.target.closest('.friend-actions')) closeMenus();
+    });
+
+    document.getElementById('open-add-modal').addEventListener('click', openAddModal);
+    document.getElementById('close-add-modal').addEventListener('click', closeAddModal);
+    document.getElementById('add-email-ready').addEventListener('click', async () => {
+      const email = addEmail.value.trim();
+      if (!email) { addResult.textContent = '이메일을 입력해주세요.'; return; }
+      if (!currentUserId) { addResult.textContent = '로그인이 필요합니다.'; return; }
+
+      addResult.textContent = '검색 중...';
+
+      // profiles 테이블에서 이메일로 유저 조회 (.maybeSingle 대신 배열로 받아 처리)
+      const { data: foundList, error } = await sb
+        .from('profiles')
+        .select('id, email')
+        .eq('email', email);
+
+      if (error) {
+        addResult.textContent = `오류: ${error.message}`;
+        return;
+      }
+      if (!foundList || foundList.length === 0) {
+        addResult.textContent = `해당 이메일의 사용자를 찾을 수 없습니다. (입력값: "${email}")`;
+        return;
+      }
+      const found = foundList[0];
+
+      if (found.id === currentUserId) {
+        addResult.textContent = '자기 자신은 추가할 수 없습니다.';
+        return;
+      }
+
+      const relationships = await findRelationshipRows(found.id);
+      if (relationships.some(row => row.status === 'accepted')) {
+        addResult.textContent = '이미 친구인 사용자입니다.';
+        return;
+      }
+
+      if (relationships.some(row => row.status === 'pending')) {
+        const incoming = relationships.find(row => row.status === 'pending' && row.user_id === found.id);
+        addResult.textContent = incoming
+          ? '이미 상대방에게 받은 친구 요청이 있습니다. 요청 탭에서 수락해주세요.'
+          : '이미 친구 요청을 보낸 사용자입니다.';
+        return;
+      }
+
+      const { error: insertError } = await sb.from('friends').insert({
+        user_id: currentUserId,
+        friend_id: found.id,
+        status: 'pending',
+      });
+
+      if (insertError) {
+        addResult.textContent = `친구 요청 오류: ${insertError.message}`;
+        return;
+      }
+
+      closeAddModal();
+      showToast(`${email}님에게 친구 요청을 보냈습니다.`);
+      loadFriends();
+    });
+    addModal.addEventListener('click', event => {
+      if (event.target === addModal) closeAddModal();
+    });
+
+    loadFriends();
+  </script>
+  <script src="assets.js"></script>
+</body>
+</html>
+
+
+
+

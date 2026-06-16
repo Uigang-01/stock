@@ -1,0 +1,370 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>게시글 - Algo Dive</title>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Raleway:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; }
+    body { font-family: "Poppins", "Noto Sans KR", sans-serif; background: var(--site-background-image) top right no-repeat; background-size: cover; position: relative; min-height: 100vh; }
+    body::before { content: ""; position: fixed; inset: 0; background: rgba(255,255,255,0.65); z-index: 0; }
+    body.dark-mode::before { background: rgba(10,10,20,0.88); }
+    a { text-decoration: none; }
+
+    #header { position: fixed; top: 0; left: 0; bottom: 0; width: 80px; z-index: 100; display: flex; flex-direction: column; justify-content: center; padding: 15px 12px; }
+    .nav-menu ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .nav-menu a { display: flex; align-items: center; width: 56px; height: 56px; border-radius: 50px; background: #f0edf8; color: #6d28d9; padding: 0 18px; overflow: hidden; white-space: nowrap; transition: width 0.3s ease, background 0.3s ease; }
+    .nav-menu a i { font-size: 22px; flex-shrink: 0; }
+    .nav-menu a span { padding-left: 10px; font-size: 15px; font-weight: 600; opacity: 0; transition: opacity 0.2s; color: #fff; }
+    .nav-menu a:hover { width: 140px; background: #7c3aed; color: #fff; }
+    .nav-menu a:hover span { opacity: 1; }
+    body.dark-mode .nav-menu a { background: #2a2040; color: #a78bfa; }
+    body.dark-mode .nav-menu a:hover { background: #7c3aed; color: #fff; }
+
+    /* ===== 콘텐츠: 세로/가로 중앙 ===== */
+    .content {
+      position: relative;
+      z-index: 1;
+      margin-left: 80px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 32px 60px;
+    }
+
+    .content-inner {
+      width: 100%;
+      max-width: 860px;
+    }
+
+    /* ===== 게시글 카드 ===== */
+    .post-card { background: rgba(255,255,255,0.92); border: 1px solid #ede9fe; border-radius: 16px; box-shadow: 0 8px 32px rgba(124,58,237,0.1); padding: 36px 40px; margin-bottom: 24px; }
+    body.dark-mode .post-card { background: rgba(20,15,40,0.95); border-color: #3b2d6e; }
+
+    .back-link { display: inline-flex; align-items: center; gap: 6px; color: #7c3aed; font-size: 14px; font-weight: 600; margin-bottom: 20px; cursor: pointer; transition: opacity 0.2s; }
+    .back-link:hover { opacity: 0.7; }
+    body.dark-mode .back-link { color: #a78bfa; }
+
+    .post-title { font-family: "Raleway", sans-serif; font-size: 26px; font-weight: 700; color: #1f2937; margin-bottom: 12px; line-height: 1.4; }
+    body.dark-mode .post-title { color: #e5e7eb; }
+
+    .post-meta { display: flex; gap: 16px; font-size: 13px; color: #9ca3af; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid #ede9fe; flex-wrap: wrap; }
+    body.dark-mode .post-meta { border-bottom-color: #2a2040; }
+
+    .post-body { font-size: 15px; color: #374151; line-height: 1.9; white-space: pre-wrap; word-break: break-word; }
+    body.dark-mode .post-body { color: #d1d5db; }
+
+    .post-images {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .post-images img {
+      width: calc(50% - 6px);
+      max-width: 400px;
+      min-width: 160px;
+      height: auto;
+      max-height: 360px;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid #ede9fe;
+      background: #f5f3ff;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .post-images img:hover { opacity: 0.88; }
+    .post-images img:only-child { width: 100%; max-width: 100%; max-height: 480px; }
+
+    /* 이미지 라이트박스 */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.82);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 12px; object-fit: contain; }
+
+    /* 추천 버튼 */
+    .like-section { display: flex; justify-content: center; margin-top: 28px; }
+    .like-btn { display: flex; align-items: center; gap: 8px; padding: 12px 32px; border-radius: 50px; border: 2px solid #7c3aed; background: transparent; color: #7c3aed; font-size: 15px; font-weight: 700; font-family: "Poppins", sans-serif; cursor: pointer; transition: all 0.2s; }
+    .like-btn:hover, .like-btn.liked { background: #7c3aed; color: #fff; }
+    .like-btn i { font-size: 20px; }
+    body.dark-mode .like-btn { border-color: #a78bfa; color: #a78bfa; }
+    body.dark-mode .like-btn:hover, body.dark-mode .like-btn.liked { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+
+    /* ===== 댓글 섹션 ===== */
+    .comment-card { background: rgba(255,255,255,0.92); border: 1px solid #ede9fe; border-radius: 16px; box-shadow: 0 8px 32px rgba(124,58,237,0.1); padding: 28px 40px; }
+    body.dark-mode .comment-card { background: rgba(20,15,40,0.95); border-color: #3b2d6e; }
+
+    .comment-title { font-size: 16px; font-weight: 700; color: #6d28d9; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+    body.dark-mode .comment-title { color: #a78bfa; }
+
+    .comment-input-wrap { display: flex; gap: 10px; margin-bottom: 24px; }
+    .comment-textarea { flex: 1; padding: 11px 14px; border: 1.5px solid #ddd6fe; border-radius: 10px; font-size: 14px; font-family: "Poppins", "Noto Sans KR", sans-serif; resize: none; height: 70px; outline: none; background: #faf9ff; color: #1f2937; transition: border-color 0.2s; }
+    .comment-textarea:focus { border-color: #7c3aed; background: #fff; }
+    body.dark-mode .comment-textarea { background: #1a1030; border-color: #3b2d6e; color: #e5e7eb; }
+    body.dark-mode .comment-textarea:focus { border-color: #7c3aed; background: #221540; }
+    .comment-textarea::placeholder { color: #9ca3af; }
+
+    .comment-submit-btn { align-self: flex-end; padding: 11px 22px; background: #7c3aed; color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; font-family: "Poppins", sans-serif; cursor: pointer; transition: background 0.2s; white-space: nowrap; }
+    .comment-submit-btn:hover { background: #6d28d9; }
+    .comment-submit-btn:disabled { background: #a78bfa; cursor: not-allowed; }
+
+    .login-notice { font-size: 13px; color: #9ca3af; padding: 14px 0; border-top: 1px dashed #ddd6fe; margin-bottom: 20px; }
+    body.dark-mode .login-notice { border-top-color: #3b2d6e; }
+
+    .comment-list { display: flex; flex-direction: column; gap: 16px; }
+    .comment-item { padding: 14px 0; border-bottom: 1px solid #f0edf8; }
+    body.dark-mode .comment-item { border-bottom-color: #2a2040; }
+    .comment-item:last-child { border-bottom: none; }
+    .comment-author { font-size: 13px; font-weight: 700; color: #6d28d9; margin-bottom: 5px; }
+    body.dark-mode .comment-author { color: #a78bfa; }
+    .comment-date { font-size: 11px; color: #9ca3af; margin-left: 8px; font-weight: 400; }
+    .comment-body { font-size: 14px; color: #374151; line-height: 1.7; white-space: pre-wrap; }
+    body.dark-mode .comment-body { color: #d1d5db; }
+    .no-comments { font-size: 14px; color: #9ca3af; text-align: center; padding: 20px 0; }
+  </style>
+</head>
+<body>
+  <header id="header">
+    <nav class="nav-menu">
+      <ul>
+        <li><a href="index.html"><i class="bx bx-home"></i><span>홈</span></a></li>
+        <li><a href="login.html"><i class="bx bx-log-in"></i><span>로그인</span></a></li>
+        <li><a href="user_info.html"><i class="bx bx-user"></i><span>회원정보</span></a></li>
+        <li><a href="buysell.html"><i class="bx bx-line-chart"></i><span>투자</span></a></li>
+        <li><a href="invest_list.html"><i class="bx bx-book-content"></i><span>투자종목</span></a></li>
+        <li><a href="community.html"><i class="bx bx-chat"></i><span>커뮤니티</span></a></li>
+        <li><a href="guide.html"><i class="bx bx-help-circle"></i><span>가이드</span></a></li>
+        <li><a href="theme.html"><i class="bx bx-palette"></i><span>테마변경</span></a></li>
+        <li><a href="developer.html"><i class="bx bx-code-alt"></i><span>개발자</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="content">
+    <div class="content-inner">
+      <!-- 게시글 카드 -->
+      <div class="post-card" id="post-card">
+        <div class="back-link" onclick="history.back()"><i class="bx bx-arrow-back"></i> 목록으로</div>
+        <div id="post-content-area"><p style="color:#9ca3af">불러오는 중...</p></div>
+      </div>
+
+      <!-- 댓글 카드 -->
+      <div class="comment-card">
+        <div class="comment-title"><i class="bx bx-comment-detail"></i> 댓글 <span id="comment-count-label">0</span>개</div>
+        <div id="comment-input-section"></div>
+        <div class="comment-list" id="comment-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 이미지 라이트박스 -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lightbox-img" src="" alt="이미지">
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://hwiyygwtgptlhnojftwe.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3aXl5Z3d0Z3B0bGhub2pmdHdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3NDY3MTksImV4cCI6MjA5NjMyMjcxOX0.KExN3Po1BCr4P2k6-A9S59cgGBwbsEsnc9ZgsAzdGDU';
+    const { createClient } = supabase;
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    if (localStorage.getItem('algodive-theme') === 'dark') document.body.classList.add('dark-mode');
+
+    const postId = parseInt(new URLSearchParams(location.search).get('id'), 10);
+    let currentUser = null;
+    let alreadyLiked = false;
+    let currentLikes = 0;
+
+    function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    function formatDate(str) {
+      const d = new Date(str);
+      return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+
+    async function init() {
+      const { data: sessionData } = await sb.auth.getSession();
+      currentUser = sessionData.session?.user || null;
+      await loadPost();
+      await loadComments();
+      renderCommentInput();
+    }
+
+    async function loadPost() {
+      const { data: post, error } = await sb.from('posts').select('*').eq('id', postId).single();
+      if (error || !post) {
+        document.getElementById('post-content-area').innerHTML = '<p style="color:#ef4444">게시글을 찾을 수 없습니다.</p>';
+        return;
+      }
+
+      // ① 추천수: post_likes 테이블에서 실제 count로 읽기 (posts.likes 신뢰 X)
+      const { count: likeCount } = await sb
+        .from('post_likes')
+        .select('*', { count: 'exact', head: true })
+        .eq('post_id', postId);
+      currentLikes = (likeCount !== null && likeCount !== undefined) ? likeCount : (post.likes ?? 0);
+
+      // ② 내가 추천했는지: .limit(1) + 배열 길이 확인 (maybeSingle 대신)
+      alreadyLiked = false;
+      if (currentUser) {
+        const { data: myLikeRows } = await sb
+          .from('post_likes')
+          .select('id')
+          .eq('post_id', postId)
+          .eq('user_id', currentUser.id)
+          .limit(1);
+        alreadyLiked = Array.isArray(myLikeRows) && myLikeRows.length > 0;
+      }
+
+      const imagesHtml = post.image_urls && post.image_urls.length > 0
+        ? `<div class="post-images">${post.image_urls.map(u => `<img src="${u}" alt="첨부이미지" onclick="openLightbox('${u}')">`).join('')}</div>`
+        : '';
+
+      document.getElementById('post-content-area').innerHTML = `
+        <div class="post-title">${escHtml(post.title)}</div>
+        <div class="post-meta">
+          <span><i class="bx bx-user" style="vertical-align:-2px"></i> ${escHtml(post.author_name)}</span>
+          <span><i class="bx bx-time" style="vertical-align:-2px"></i> ${formatDate(post.created_at)}</span>
+          <span id="meta-likes"><i class="bx bx-like" style="vertical-align:-2px"></i> 추천 ${currentLikes}</span>
+        </div>
+        <div class="post-body">${escHtml(post.content)}</div>
+        ${imagesHtml}
+        <div class="like-section">
+          <button class="like-btn ${alreadyLiked ? 'liked' : ''}" id="like-btn" onclick="toggleLike()">
+            <i class="bx bx-like"></i> 추천 <span id="like-count">${currentLikes}</span>
+          </button>
+        </div>
+      `;
+    }
+
+    async function toggleLike() {
+      if (!currentUser) {
+        alert('로그인 후 추천할 수 있습니다.');
+        return;
+      }
+
+      const btn = document.getElementById('like-btn');
+      btn.disabled = true;
+
+      if (alreadyLiked) {
+        // 추천 취소
+        await sb.from('post_likes').delete()
+          .eq('post_id', postId)
+          .eq('user_id', currentUser.id);
+        currentLikes = Math.max(0, currentLikes - 1);
+        alreadyLiked = false;
+        btn.classList.remove('liked');
+      } else {
+        // 추천 등록
+        const { error: insErr } = await sb.from('post_likes')
+          .insert({ post_id: postId, user_id: currentUser.id });
+        if (!insErr) {
+          currentLikes++;
+          alreadyLiked = true;
+          btn.classList.add('liked');
+        }
+      }
+
+      // posts.likes 동기화
+      await sb.from('posts').update({ likes: currentLikes }).eq('id', postId);
+
+      // UI 갱신
+      document.getElementById('like-count').textContent = currentLikes;
+      const metaLikes = document.getElementById('meta-likes');
+      if (metaLikes) metaLikes.innerHTML = `<i class="bx bx-like" style="vertical-align:-2px"></i> 추천 ${currentLikes}`;
+      btn.disabled = false;
+    }
+
+    async function loadComments() {
+      const { data, error } = await sb.from('comments').select('*').eq('post_id', postId).order('created_at', { ascending: true });
+      const list = document.getElementById('comment-list');
+      const countLabel = document.getElementById('comment-count-label');
+
+      if (!data || data.length === 0) {
+        countLabel.textContent = '0';
+        list.innerHTML = '<div class="no-comments">아직 댓글이 없습니다. 첫 댓글을 남겨보세요!</div>';
+        return;
+      }
+
+      countLabel.textContent = data.length;
+      list.innerHTML = data.map(c => `
+        <div class="comment-item">
+          <div class="comment-author">${escHtml(c.author_name)}<span class="comment-date">${formatDate(c.created_at)}</span></div>
+          <div class="comment-body">${escHtml(c.content)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderCommentInput() {
+      const section = document.getElementById('comment-input-section');
+      if (currentUser) {
+        section.innerHTML = `
+          <div class="comment-input-wrap">
+            <textarea class="comment-textarea" id="comment-text" placeholder="댓글을 입력하세요"></textarea>
+            <button class="comment-submit-btn" id="comment-btn" onclick="submitComment()">등록</button>
+          </div>
+        `;
+      } else {
+        section.innerHTML = `<div class="login-notice"><i class="bx bx-lock-alt" style="vertical-align:-2px"></i> 댓글은 로그인 후 작성할 수 있습니다. <a href="login.html" style="color:#7c3aed;font-weight:700;">로그인하기</a></div>`;
+      }
+    }
+
+    async function submitComment() {
+      const text = document.getElementById('comment-text').value.trim();
+      if (!text) return;
+      const btn = document.getElementById('comment-btn');
+      btn.textContent = '등록 중...';
+      btn.disabled = true;
+      const nickname = currentUser.user_metadata?.nickname || currentUser.email;
+      const { error } = await sb.from('comments').insert({
+        post_id: postId,
+        content: text,
+        author_id: currentUser.id,
+        author_name: nickname,
+      });
+      if (!error) {
+        const { data: post } = await sb.from('posts').select('comment_count').eq('id', postId).single();
+        await sb.from('posts').update({ comment_count: (post?.comment_count || 0) + 1 }).eq('id', postId);
+        document.getElementById('comment-text').value = '';
+        await loadComments();
+      }
+      btn.textContent = '등록';
+      btn.disabled = false;
+    }
+
+    if (!isNaN(postId) && postId > 0) {
+      init();
+    } else {
+      document.getElementById('post-content-area').innerHTML = '<p style="color:#ef4444">잘못된 접근입니다.</p>';
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+  </script>
+  <script src="assets.js"></script>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,537 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>투자종목 - Algo Dive</title>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Raleway:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+    body { font-family: "Poppins", "Noto Sans KR", sans-serif; background: var(--site-background-image) top right no-repeat; background-size: cover; position: relative; }
+    body::before { content: ""; position: fixed; inset: 0; background: rgba(255,255,255,0.65); z-index: 0; }
+    body.dark-mode::before { background: rgba(10,10,20,0.88); }
+    a { text-decoration: none; }
+
+    /* ===== 사이드바 ===== */
+    #header { position: fixed; top: 0; left: 0; bottom: 0; width: 80px; z-index: 100; display: flex; flex-direction: column; justify-content: center; padding: 15px 12px; }
+    .nav-menu ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .nav-menu a { display: flex; align-items: center; width: 56px; height: 56px; border-radius: 50px; background: #f0edf8; color: #6d28d9; padding: 0 18px; overflow: hidden; white-space: nowrap; transition: width 0.3s ease, background 0.3s ease, color 0.3s ease; }
+    .nav-menu a i { font-size: 22px; flex-shrink: 0; line-height: 1; }
+    .nav-menu a span { display: inline-block; padding-left: 10px; font-size: 15px; font-weight: 600; opacity: 0; transition: opacity 0.2s ease; color: #fff; }
+    .nav-menu a:hover { width: 140px; background: #7c3aed; color: #fff; }
+    .nav-menu a:hover span { opacity: 1; }
+    body.dark-mode .nav-menu a { background: #2a2040; color: #a78bfa; }
+    body.dark-mode .nav-menu a:hover { background: #7c3aed; color: #fff; }
+
+    /* ===== 전체 레이아웃 ===== */
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      margin-left: 90px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 24px 18px 16px;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .page-title {
+      font-family: "Raleway", sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(90deg,#7b0d91,#1a3fa8,#0e7a5e,#5c6e00,#8b3a00,#8b0000);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      flex-shrink: 0;
+    }
+
+    /* ===== 메인 바디 (좌 패널 + 우 패널) ===== */
+    .body-grid {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 12px;
+      flex: 1;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* ===== 공통 패널 ===== */
+    .panel {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid #ede9fe;
+      border-radius: 14px;
+      box-shadow: 0 6px 24px rgba(124,58,237,0.09);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    body.dark-mode .panel { background: rgba(20,15,40,0.95); border-color: #3b2d6e; }
+
+    /* ===== 좌측 패널 (관심종목) ===== */
+    .left-panel { }
+
+    .left-panel-header {
+      padding: 14px 16px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #6d28d9;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1.5px solid #ede9fe;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    body.dark-mode .left-panel-header { color: #a78bfa; border-bottom-color: #2a2040; }
+
+    .watchlist { flex: 1; overflow-y: auto; }
+    .watchlist::-webkit-scrollbar { width: 3px; }
+    .watchlist::-webkit-scrollbar-thumb { background: #ddd6fe; border-radius: 3px; }
+
+    .watch-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid #f5f3ff;
+      transition: background 0.15s;
+    }
+    .watch-item:hover, .watch-item.selected { background: #f0edf8; }
+    body.dark-mode .watch-item { border-bottom-color: #1a1030; }
+    body.dark-mode .watch-item:hover,
+    body.dark-mode .watch-item.selected { background: #1a1030; }
+
+    .watch-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid #ddd6fe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: #7c3aed;
+      background: #f5f3ff;
+      flex-shrink: 0;
+    }
+    body.dark-mode .watch-icon { background: #2a2040; border-color: #3b2d6e; color: #a78bfa; }
+
+    .watch-info { flex: 1; min-width: 0; }
+    .watch-name { font-size: 13px; font-weight: 700; color: #1f2937; }
+    body.dark-mode .watch-name { color: #e5e7eb; }
+    .watch-symbol { font-size: 11px; color: #9ca3af; }
+
+    .watch-price { text-align: right; }
+    .watch-price-val { font-size: 13px; font-weight: 700; color: #1f2937; }
+    body.dark-mode .watch-price-val { color: #e5e7eb; }
+    .watch-change { font-size: 11px; font-weight: 700; }
+    .up { color: #e11d48; }
+    .down { color: #2563eb; }
+    .flat { color: #9ca3af; }
+
+    /* ===== 우측 패널 ===== */
+    .right-panel { display: flex; flex-direction: column; overflow: hidden; }
+
+    /* 카테고리 탭 */
+    .category-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 14px 18px 10px;
+      border-bottom: 1.5px solid #ede9fe;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    body.dark-mode .category-tabs { border-bottom-color: #2a2040; }
+    .cat-btn {
+      padding: 6px 16px;
+      border-radius: 6px;
+      border: 1.5px solid #ddd6fe;
+      background: #fff;
+      color: #6b7280;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: "Poppins", sans-serif;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .cat-btn.active, .cat-btn:hover { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+    body.dark-mode .cat-btn { background: #1a1030; border-color: #3b2d6e; color: #9ca3af; }
+    body.dark-mode .cat-btn.active, body.dark-mode .cat-btn:hover { background: #7c3aed; color: #fff; }
+
+    /* 필터 태그 */
+    .filter-tags {
+      display: flex;
+      gap: 6px;
+      padding: 8px 18px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      border-bottom: 1px solid #f0edf8;
+    }
+    body.dark-mode .filter-tags { border-bottom-color: #1a1030; }
+    .filter-tag {
+      padding: 4px 14px;
+      border-radius: 50px;
+      border: 1.5px solid #ddd6fe;
+      background: #faf9ff;
+      color: #6b7280;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: "Poppins", sans-serif;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-tag.active, .filter-tag:hover { background: #ede9fe; color: #7c3aed; border-color: #a78bfa; }
+    body.dark-mode .filter-tag { background: #1a1030; border-color: #3b2d6e; color: #6b7280; }
+    body.dark-mode .filter-tag.active, body.dark-mode .filter-tag:hover { background: #2a2040; color: #a78bfa; border-color: #7c3aed; }
+
+    /* 종목 테이블 */
+    .table-wrap {
+      flex: 1;
+      overflow-y: auto;
+    }
+    .table-wrap::-webkit-scrollbar { width: 4px; }
+    .table-wrap::-webkit-scrollbar-thumb { background: #ddd6fe; border-radius: 4px; }
+
+    .stock-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .stock-table thead th {
+      position: sticky;
+      top: 0;
+      padding: 10px 16px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: #faf9ff;
+      border-bottom: 1.5px solid #ede9fe;
+      z-index: 1;
+    }
+    body.dark-mode .stock-table thead th { background: #100a20; border-bottom-color: #2a2040; color: #6b7280; }
+    .stock-table thead th.right { text-align: right; }
+
+    .stock-table tbody tr {
+      border-bottom: 1px solid #f5f3ff;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .stock-table tbody tr:hover { background: #f5f3ff; }
+    body.dark-mode .stock-table tbody tr { border-bottom-color: #1a1030; }
+    body.dark-mode .stock-table tbody tr:hover { background: #1a1030; }
+
+    .stock-table tbody td { padding: 11px 16px; color: #374151; font-weight: 500; }
+    body.dark-mode .stock-table tbody td { color: #d1d5db; }
+    .stock-table tbody td.right { text-align: right; }
+
+    .ticker-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid #ddd6fe;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #7c3aed;
+      background: #f5f3ff;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    body.dark-mode .ticker-icon { background: #2a2040; border-color: #3b2d6e; color: #a78bfa; }
+
+    .ticker-name { font-weight: 700; color: #1f2937; }
+    body.dark-mode .ticker-name { color: #e5e7eb; }
+    .ticker-symbol { font-size: 11px; color: #9ca3af; margin-left: 4px; }
+
+    .go-btn {
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: 1.5px solid #ddd6fe;
+      background: transparent;
+      color: #7c3aed;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: "Poppins", sans-serif;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .go-btn:hover { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+    body.dark-mode .go-btn { border-color: #3b2d6e; color: #a78bfa; }
+    body.dark-mode .go-btn:hover { background: #7c3aed; color: #fff; }
+  </style>
+</head>
+<body>
+  <header id="header">
+    <nav class="nav-menu">
+      <ul>
+        <li><a href="index.html"><i class="bx bx-home"></i><span>홈</span></a></li>
+        <li><a href="login.html"><i class="bx bx-log-in"></i><span>로그인</span></a></li>
+        <li><a href="user_info.html"><i class="bx bx-user"></i><span>회원정보</span></a></li>
+        <li><a href="buysell.html"><i class="bx bx-line-chart"></i><span>투자</span></a></li>
+        <li><a href="invest_list.html"><i class="bx bx-book-content"></i><span>투자종목</span></a></li>
+        <li><a href="community.html"><i class="bx bx-chat"></i><span>커뮤니티</span></a></li>
+        <li><a href="guide.html"><i class="bx bx-help-circle"></i><span>가이드</span></a></li>
+        <li><a href="theme.html"><i class="bx bx-palette"></i><span>테마변경</span></a></li>
+        <li><a href="developer.html"><i class="bx bx-code-alt"></i><span>개발자</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="page-wrap">
+    <h1 class="page-title">투자종목</h1>
+
+    <div class="body-grid">
+
+      <!-- ===== 좌측: 관심종목 ===== -->
+      <div class="panel left-panel">
+        <div class="left-panel-header"><i class="bx bx-wallet"></i> 내 종목</div>
+        <div class="watchlist" id="watchlist"></div>
+      </div>
+
+      <!-- ===== 우측: 종목 목록 ===== -->
+      <div class="panel right-panel">
+
+        <!-- 카테고리 탭 -->
+        <div class="category-tabs">
+          <button class="cat-btn active" onclick="setCategory('전체', this)">전체</button>
+          <button class="cat-btn" onclick="setCategory('암호화폐', this)">암호화폐</button>
+          <button class="cat-btn" onclick="setCategory('국내주식', this)">국내주식</button>
+          <button class="cat-btn" onclick="setCategory('해외주식', this)">해외주식</button>
+        </div>
+
+        <!-- 필터 태그 -->
+        <div class="filter-tags">
+          <button class="filter-tag active" onclick="setFilter('전체', this)">전체</button>
+          <button class="filter-tag" onclick="setFilter('상승', this)">▲ 상승</button>
+          <button class="filter-tag" onclick="setFilter('하락', this)">▼ 하락</button>
+          <button class="filter-tag" onclick="setFilter('고가', this)">고가순</button>
+          <button class="filter-tag" onclick="setFilter('저가', this)">저가순</button>
+        </div>
+
+        <!-- 테이블 -->
+        <div class="table-wrap">
+          <table class="stock-table">
+            <thead>
+              <tr>
+                <th>종목</th>
+                <th class="right">현재가</th>
+                <th class="right">등락률</th>
+                <th class="right">거래량</th>
+                <th class="right">시가총액</th>
+                <th class="right"></th>
+              </tr>
+            </thead>
+            <tbody id="stock-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    if (localStorage.getItem('algodive-theme') === 'dark') document.body.classList.add('dark-mode');
+
+    const SUPABASE_URL = 'https://hwiyygwtgptlhnojftwe.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3aXl5Z3d0Z3B0bGhub2pmdHdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3NDY3MTksImV4cCI6MjA5NjMyMjcxOX0.KExN3Po1BCr4P2k6-A9S59cgGBwbsEsnc9ZgsAzdGDU';
+    const { createClient } = supabase;
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // ===== 종목 메타데이터 =====
+    const STOCKS = [
+      { id:'BTC',  name:'비트코인',  symbol:'BTC/KRW',  cat:'암호화폐', icon:'₿' },
+      { id:'ETH',  name:'이더리움',  symbol:'ETH/KRW',  cat:'암호화폐', icon:'Ξ' },
+      { id:'XRP',  name:'리플',      symbol:'XRP/KRW',  cat:'암호화폐', icon:'✕' },
+      { id:'DOGE', name:'도지코인',  symbol:'DOGE/KRW', cat:'암호화폐', icon:'Ð' },
+      { id:'SOL',  name:'솔라나',    symbol:'SOL/KRW',  cat:'암호화폐', icon:'◎' },
+    ];
+
+    let prices = {};
+    let userHoldings = {}; // { BTC: { qty, avgPrice }, ... }
+    let currentCategory = '전체';
+    let currentFilter = '전체';
+
+    // ===== 업비트 가격 조회 =====
+    async function fetchPrices() {
+      const markets = STOCKS.map(s => `KRW-${s.id}`).join(',');
+      try {
+        const res = await fetch(`https://api.upbit.com/v1/ticker?markets=${markets}`);
+        const data = await res.json();
+        data.forEach(d => {
+          const id = d.market.replace('KRW-', '');
+          prices[id] = {
+            price:  d.trade_price,
+            change: d.signed_change_rate * 100,
+            vol:    d.acc_trade_volume_24h,
+          };
+        });
+      } catch(e) {}
+      render();
+    }
+
+    // ===== Supabase에서 보유 종목 로드 =====
+    async function loadHoldings() {
+      const { data: sessionData } = await sb.auth.getSession();
+      if (!sessionData.session) {
+        document.getElementById('watchlist').innerHTML = `
+          <div style="padding:24px 16px;text-align:center;color:#9ca3af;font-size:13px;">
+            <i class="bx bx-lock-alt" style="font-size:32px;display:block;margin-bottom:8px;color:#ddd6fe;"></i>
+            로그인 후 확인 가능합니다.
+          </div>`;
+        return;
+      }
+
+      const userId = sessionData.session.user.id;
+      const { data, error } = await sb
+        .from('user_trading_data')
+        .select('data')
+        .eq('user_id', userId)
+        .maybeSingle();
+
+      if (!error && data?.data?.holdings) {
+        userHoldings = data.data.holdings;
+      } else {
+        userHoldings = {};
+      }
+
+      const entries = Object.entries(userHoldings).filter(([, h]) => h.qty > 1e-9);
+      renderMyStocks(entries);
+    }
+
+    // ===== 내 종목 렌더 =====
+    function renderMyStocks(entries) {
+      const wl = document.getElementById('watchlist');
+
+      if (!entries.length) {
+        wl.innerHTML = `
+          <div style="padding:24px 16px; text-align:center; color:#9ca3af; font-size:13px;">
+            <i class="bx bx-line-chart-down" style="font-size:32px;display:block;margin-bottom:8px;color:#ddd6fe;"></i>
+            보유 종목이 없습니다.
+          </div>`;
+        return;
+      }
+
+      wl.innerHTML = entries.map(([id, h]) => {
+        const meta = STOCKS.find(s => s.id === id) || { icon: id[0], name: id };
+        const p = prices[id];
+        const currentPrice = p?.price || 0;
+        const pnl = currentPrice ? ((currentPrice - h.avgPrice) / h.avgPrice * 100) : 0;
+        const cls = pnl > 0 ? 'up' : pnl < 0 ? 'down' : 'flat';
+        const sign = pnl > 0 ? '+' : '';
+        return `
+          <div class="watch-item" onclick="goTrade('${id}')">
+            <div class="watch-icon">${meta.icon}</div>
+            <div class="watch-info">
+              <div class="watch-name">${meta.name}</div>
+              <div class="watch-symbol">${id} · ${h.qty.toFixed(4)}개</div>
+            </div>
+            <div class="watch-price">
+              <div class="watch-price-val">${currentPrice ? fmt(currentPrice) : '-'}</div>
+              <div class="watch-change ${cls}">${currentPrice ? sign + pnl.toFixed(2) + '%' : '-'}</div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ===== 전체 종목 테이블 렌더 =====
+    function render() {
+      let list = STOCKS.map(s => ({
+        ...s,
+        price:  prices[s.id]?.price  || 0,
+        change: prices[s.id]?.change || 0,
+        vol:    prices[s.id]?.vol    || 0,
+      }));
+
+      if (currentCategory !== '전체') list = list.filter(s => s.cat === currentCategory);
+      if (currentFilter === '상승') list = list.filter(s => s.change > 0);
+      if (currentFilter === '하락') list = list.filter(s => s.change < 0);
+      if (currentFilter === '고가') list = [...list].sort((a, b) => b.price - a.price);
+      if (currentFilter === '저가') list = [...list].sort((a, b) => a.price - b.price);
+
+      const tbody = document.getElementById('stock-tbody');
+      tbody.innerHTML = list.map(s => {
+        const cls = s.change > 0 ? 'up' : s.change < 0 ? 'down' : 'flat';
+        const sign = s.change > 0 ? '+' : '';
+        const holding = userHoldings[s.id];
+        const holdingBadge = holding && holding.qty > 1e-9
+          ? `<span style="margin-left:6px;font-size:10px;background:#ede9fe;color:#7c3aed;padding:1px 7px;border-radius:10px;font-weight:700;">보유</span>`
+          : '';
+        return `
+          <tr onclick="goTrade('${s.id}')">
+            <td>
+              <span class="ticker-icon">${s.icon}</span>
+              <span class="ticker-name">${s.name}</span>
+              <span class="ticker-symbol">${s.symbol}</span>
+              ${holdingBadge}
+            </td>
+            <td class="right">${s.price ? fmt(s.price) + ' 원' : '-'}</td>
+            <td class="right ${cls}">${s.price ? sign + s.change.toFixed(2) + '%' : '-'}</td>
+            <td class="right">${fmtVol(s.vol)}</td>
+            <td class="right">-</td>
+            <td class="right"><button class="go-btn" onclick="event.stopPropagation(); goTrade('${s.id}')">거래</button></td>
+          </tr>`;
+      }).join('');
+
+      // 내 종목도 가격 업데이트
+      const holdingEntries = Object.entries(userHoldings).filter(([, h]) => h.qty > 1e-9);
+      if (holdingEntries.length) renderMyStocks(holdingEntries);
+    }
+
+    function setCategory(cat, el) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      render();
+    }
+
+    function setFilter(f, el) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-tag').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      render();
+    }
+
+    function fmt(n) {
+      if (!n && n !== 0) return '-';
+      if (n >= 100_000_000) return (n / 100_000_000).toFixed(1) + '억';
+      if (n >= 10_000)      return Math.round(n).toLocaleString('ko-KR');
+      if (n >= 1)           return n.toFixed(2);
+      return n.toFixed(4);
+    }
+
+    function fmtVol(n) {
+      if (!n) return '-';
+      if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'M';
+      if (n >= 1_000)     return (n / 1_000).toFixed(1) + 'K';
+      return n.toFixed(0);
+    }
+
+    function goTrade(id) {
+      location.href = `buysell.html?asset=${id}`;
+    }
+
+    // ===== 초기화 =====
+    async function init() {
+      await loadHoldings();
+      await fetchPrices();
+      setInterval(fetchPrices, 5000);
+    }
+
+    init();
+  </script>
+  <script src="assets.js"></script>
+</body>
+</html>
+
+
+
+

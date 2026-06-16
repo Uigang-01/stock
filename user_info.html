@@ -1,0 +1,568 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>회원정보 - Algo Dive</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Raleway:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; min-height: 100%; }
+
+    body {
+      font-family: "Poppins", "Noto Sans KR", sans-serif;
+      background: var(--site-background-image) top right no-repeat;
+      background-size: cover;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.65);
+      z-index: 0;
+    }
+
+    a { text-decoration: none; }
+
+    /* ===== 사이드바 ===== */
+    #header {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 80px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 15px 12px;
+    }
+
+    .nav-menu ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+    .nav-menu a {
+      display: flex;
+      align-items: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 50px;
+      background: #f0edf8;
+      color: #6d28d9;
+      padding: 0 18px;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: width 0.3s ease, background 0.3s ease, color 0.3s ease;
+    }
+
+    .nav-menu a i { font-size: 22px; flex-shrink: 0; line-height: 1; }
+
+    .nav-menu a span {
+      display: inline-block;
+      padding-left: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      color: #fff;
+    }
+
+    .nav-menu a:hover { width: 140px; background: #7c3aed; color: #fff; }
+    .nav-menu a:hover span { opacity: 1; }
+
+    /* ===== 메인 콘텐츠 ===== */
+    .content {
+      position: relative;
+      z-index: 1;
+      margin-left: 80px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 32px;
+    }
+
+    /* ===== 비로그인 안내 ===== */
+    .not-logged-in {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      text-align: center;
+    }
+
+    .not-logged-in .lock-icon {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7c3aed, #a78bfa);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 28px rgba(124,58,237,0.3);
+    }
+
+    .not-logged-in .lock-icon i { font-size: 40px; color: #fff; }
+
+    .not-logged-in h2 {
+      font-family: "Raleway", sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: #3b0764;
+    }
+
+    .not-logged-in p { font-size: 15px; color: #6b7280; }
+
+    .btn-go-login {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 36px;
+      background: #7c3aed;
+      color: #fff;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: "Poppins", sans-serif;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 4px 16px rgba(124,58,237,0.3);
+    }
+
+    .btn-go-login:hover { background: #6d28d9; transform: translateY(-1px); }
+
+    /* ===== 회원정보 카드 ===== */
+    .user-card {
+      display: none;
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #ede9fe;
+      border-radius: 24px;
+      box-shadow: 0 8px 40px rgba(124, 58, 237, 0.13);
+      overflow: hidden;
+    }
+
+    /* 카드 상단 배너 */
+    .card-banner {
+      height: 100px;
+      background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 60%, #38bdf8 100%);
+      position: relative;
+    }
+
+    /* 아바타 */
+    .card-avatar-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: -48px;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(124,58,237,0.2);
+      font-size: 40px;
+      color: #7c3aed;
+    }
+
+    /* 카드 바디 */
+    .card-body { padding: 0 32px 32px; }
+
+    .card-nickname {
+      font-family: "Raleway", sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: #3b0764;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .card-email-display {
+      font-size: 13px;
+      color: #9ca3af;
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    /* 정보 목록 */
+    .info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin-bottom: 28px;
+      border: 1px solid #ede9fe;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 18px;
+      border-bottom: 1px solid #f5f3ff;
+      transition: background 0.15s;
+    }
+
+    .info-item:last-child { border-bottom: none; }
+    .info-item:hover { background: #faf9ff; }
+
+    .info-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .info-left i {
+      font-size: 20px;
+      color: #a78bfa;
+      width: 22px;
+      flex-shrink: 0;
+    }
+
+    .info-label {
+      font-size: 13px;
+      color: #9ca3af;
+      font-weight: 500;
+    }
+
+    .info-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .info-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1f2937;
+      text-align: right;
+    }
+
+    .info-value.asset {
+      font-family: "Raleway", sans-serif;
+      font-size: 17px;
+      background: linear-gradient(90deg, #7c3aed, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* 자산 충전 버튼 */
+    .btn-charge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 11px;
+      background: #ede9fe;
+      color: #6d28d9;
+      border: none;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: "Poppins", sans-serif;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-charge:hover { background: #ddd6fe; transform: translateY(-1px); }
+    .btn-charge i { font-size: 14px; }
+
+    /* 하단 버튼 영역 */
+    .card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-action {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: "Poppins", sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .btn-action i { font-size: 18px; }
+
+    .btn-edit {
+      background: #7c3aed;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(124,58,237,0.28);
+    }
+
+    .btn-edit:hover { background: #6d28d9; transform: translateY(-1px); }
+
+    .btn-friends {
+      background: #f5f3ff;
+      color: #6d28d9;
+      border: 1.5px solid #ddd6fe;
+    }
+
+    .btn-friends:hover { background: #ede9fe; transform: translateY(-1px); }
+
+    /* ===== DARK MODE ===== */
+    body.dark-mode::before { background: rgba(10, 10, 20, 0.88); }
+    body.dark-mode .nav-menu a { background: #2a2040; color: #a78bfa; }
+    body.dark-mode .nav-menu a:hover { background: #7c3aed; color: #fff; }
+
+    body.dark-mode .not-logged-in h2 { color: #e9d5ff; }
+    body.dark-mode .not-logged-in p { color: #9ca3af; }
+
+    body.dark-mode .user-card {
+      background: rgba(20, 15, 40, 0.95);
+      border-color: #3b2d6e;
+    }
+
+    body.dark-mode .card-avatar {
+      background: linear-gradient(135deg, #2a2040, #3b2d6e);
+      border-color: #3b2d6e;
+      color: #a78bfa;
+    }
+
+    body.dark-mode .card-nickname { color: #e9d5ff; }
+    body.dark-mode .card-email-display { color: #6b7280; }
+
+    body.dark-mode .info-list { border-color: #3b2d6e; }
+    body.dark-mode .info-item { border-bottom-color: #2a2040; }
+    body.dark-mode .info-item:hover { background: #1a1030; }
+    body.dark-mode .info-label { color: #6b7280; }
+    body.dark-mode .info-value { color: #e5e7eb; }
+    body.dark-mode .btn-charge { background: #2a2040; color: #a78bfa; }
+    body.dark-mode .btn-charge:hover { background: #3b2d6e; }
+
+    body.dark-mode .btn-friends {
+      background: #2a2040;
+      color: #a78bfa;
+      border-color: #3b2d6e;
+    }
+
+    body.dark-mode .btn-friends:hover { background: #3b2d6e; }
+
+    /* 로딩 스피너 */
+    .loading-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 200px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid #ede9fe;
+      border-top-color: #7c3aed;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 사이드바 -->
+  <header id="header">
+    <nav class="nav-menu">
+      <ul>
+        <li><a href="index.html"><i class="bx bx-home"></i><span>홈</span></a></li>
+        <li><a href="login.html"><i class="bx bx-log-in"></i><span>로그인</span></a></li>
+        <li><a href="user_info.html" class="active"><i class="bx bx-user"></i><span>회원정보</span></a></li>
+        <li><a href="buysell.html"><i class="bx bx-line-chart"></i><span>투자</span></a></li>
+        <li><a href="invest_list.html"><i class="bx bx-book-content"></i><span>투자종목</span></a></li>
+        <li><a href="community.html"><i class="bx bx-chat"></i><span>커뮤니티</span></a></li>
+        <li><a href="guide.html"><i class="bx bx-help-circle"></i><span>가이드</span></a></li>
+        <li><a href="theme.html"><i class="bx bx-palette"></i><span>테마변경</span></a></li>
+        <li><a href="developer.html"><i class="bx bx-code-alt"></i><span>개발자</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="content">
+
+    <!-- 로딩 -->
+    <div class="loading-wrap" id="loading">
+      <div class="spinner"></div>
+    </div>
+
+    <!-- 비로그인 안내 -->
+    <div class="not-logged-in" id="not-logged-in">
+      <div class="lock-icon"><i class="bx bx-lock-alt"></i></div>
+      <h2>로그인이 필요합니다</h2>
+      <p>회원정보를 확인하려면 먼저 로그인해주세요.</p>
+      <a href="login.html" class="btn-go-login">
+        <i class="bx bx-log-in"></i> 로그인하러 가기
+      </a>
+    </div>
+
+    <!-- 회원정보 카드 -->
+    <div class="user-card" id="user-card">
+      <div class="card-banner"></div>
+
+      <div class="card-avatar-wrap">
+        <div class="card-avatar"><i class="bx bx-user"></i></div>
+      </div>
+
+      <div class="card-body">
+
+        <div class="card-nickname" id="card-nickname">닉네임</div>
+        <div class="card-email-display" id="card-email">email@example.com</div>
+
+        <div class="info-list">
+
+          <!-- 닉네임 -->
+          <div class="info-item">
+            <div class="info-left">
+              <i class="bx bx-smile"></i>
+              <span class="info-label">닉네임</span>
+            </div>
+            <div class="info-right">
+              <span class="info-value" id="info-nickname">-</span>
+            </div>
+          </div>
+
+          <!-- 아이디(이메일) -->
+          <div class="info-item">
+            <div class="info-left">
+              <i class="bx bx-envelope"></i>
+              <span class="info-label">아이디</span>
+            </div>
+            <div class="info-right">
+              <span class="info-value" id="info-email" style="font-size:13px;">-</span>
+            </div>
+          </div>
+
+          <!-- 보유자산 -->
+          <div class="info-item">
+            <div class="info-left">
+              <i class="bx bx-wallet"></i>
+              <span class="info-label">보유 자산</span>
+            </div>
+            <div class="info-right">
+              <span class="info-value asset" id="info-asset">불러오는 중...</span>
+              <button class="btn-charge" onclick="location.href='credit.html'">
+                <i class="bx bx-plus-circle"></i> 충전
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 하단 버튼 -->
+        <div class="card-actions">
+          <button class="btn-action btn-edit" onclick="location.href='user_edit.html'">
+            <i class="bx bx-edit-alt"></i> 회원정보 수정
+          </button>
+          <button class="btn-action btn-friends" onclick="location.href='friends.html'">
+            <i class="bx bx-group"></i> 친구 목록
+          </button>
+          <button class="btn-action btn-friends" onclick="location.href='history.html'">
+            <i class="bx bx-history"></i> 거래 내역
+          </button>
+          <button class="btn-action btn-friends" onclick="location.href='benefit.html'">
+            <i class="bx bx-trending-up"></i> 수익률
+          </button>
+          <button class="btn-action btn-friends" onclick="location.href='total_chart.html'">
+            <i class="bx bx-line-chart"></i> 총 자산 변동 그래프
+          </button>
+          <button class="btn-action btn-friends" onclick="location.href='benefit_list.html'">
+            <i class="bx bx-book-content"></i> 종목
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://hwiyygwtgptlhnojftwe.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3aXl5Z3d0Z3B0bGhub2pmdHdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3NDY3MTksImV4cCI6MjA5NjMyMjcxOX0.KExN3Po1BCr4P2k6-A9S59cgGBwbsEsnc9ZgsAzdGDU';
+    const { createClient } = supabase;
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // 테마 적용
+    (function() {
+      if (localStorage.getItem('algodive-theme') === 'dark') {
+        document.body.classList.add('dark-mode');
+      }
+    })();
+
+    async function init() {
+      const { data: sessionData } = await sb.auth.getSession();
+      document.getElementById('loading').style.display = 'none';
+
+      if (!sessionData.session) {
+        // 비로그인 → 안내 표시
+        document.getElementById('not-logged-in').style.display = 'flex';
+        return;
+      }
+
+      const user = sessionData.session.user;
+      const nickname = user.user_metadata?.nickname || '이름 없음';
+      const email = user.email;
+
+      // 기본 정보 채우기
+      document.getElementById('card-nickname').textContent = nickname;
+      document.getElementById('card-email').textContent = email;
+      document.getElementById('info-nickname').textContent = nickname;
+      document.getElementById('info-email').textContent = email;
+
+      // 자산 정보: profiles 테이블에서 조회
+      // Supabase에 profiles 테이블 생성 필요:
+      // create table profiles (
+      //   id uuid references auth.users primary key,
+      //   asset bigint default 10000000
+      // );
+      const { data: profile, error } = await sb
+        .from('profiles')
+        .select('asset')
+        .eq('id', user.id)
+        .single();
+
+      if (profile) {
+        const formatted = Number(profile.asset).toLocaleString('ko-KR') + ' 원';
+        document.getElementById('info-asset').textContent = formatted;
+      } else {
+        // 프로필이 없으면 기본값 생성
+        await sb.from('profiles').insert({ id: user.id, asset: 10000000 });
+        document.getElementById('info-asset').textContent = '10,000,000 원';
+      }
+
+      // 카드 표시
+      document.getElementById('user-card').style.display = 'block';
+    }
+
+    init();
+  </script>
+  <script src="assets.js"></script>
+</body>
+</html>
+
+
+
+

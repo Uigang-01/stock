@@ -1,0 +1,444 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>로그인 - Algo Dive</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Raleway:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Poppins", "Noto Sans KR", sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            /* 메인페이지와 동일한 배경 */
+            background: var(--site-background-image) top right no-repeat;
+            background-size: cover;
+            position: relative;
+        }
+
+        /* 메인페이지와 동일한 흰색 오버레이 */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.65);
+            z-index: 0;
+        }
+
+        /* ===== 사이드바 ===== */
+        #header {
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+            width: 80px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 15px 12px;
+        }
+
+        .nav-menu ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+        .nav-menu a {
+            display: flex;
+            align-items: center;
+            width: 56px;
+            height: 56px;
+            border-radius: 50px;
+            background: #f0edf8;
+            color: #6d28d9;
+            padding: 0 18px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-decoration: none;
+            transition: width 0.3s ease, background 0.3s ease, color 0.3s ease;
+        }
+
+        .nav-menu a i { font-size: 22px; flex-shrink: 0; line-height: 1; }
+
+        .nav-menu a span {
+            display: inline-block;
+            padding-left: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            color: #fff;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu .active {
+            width: 140px;
+            background: #7c3aed;
+            color: #fff;
+        }
+
+        .nav-menu a:hover span,
+        .nav-menu .active span { opacity: 1; }
+
+        /* 다크모드 사이드바 */
+        body.dark-mode .nav-menu a { background: #2a2040; color: #a78bfa; }
+        body.dark-mode .nav-menu a:hover,
+        body.dark-mode .nav-menu .active { background: #7c3aed; color: #fff; }
+
+        /* 로그인 카드 */
+        .login-container {
+            position: relative;
+            z-index: 1;
+            width: 450px;
+            max-width: 95%;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 16px;
+            border: 1px solid #ede9fe;
+            box-shadow: 0 8px 32px rgba(124, 58, 237, 0.1);
+            padding-bottom: 36px;
+        }
+
+        /* 홈으로 버튼 */
+        .header-top-bar {
+            padding: 20px 36px 10px 36px;
+            display: flex;
+            align-items: center;
+        }
+
+        .back-home-button {
+            font-size: 15px;
+            font-weight: 600;
+            color: #7c3aed;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity 0.2s;
+        }
+
+        .back-home-button:hover {
+            opacity: 0.7;
+        }
+
+        .back-home-button i {
+            font-size: 18px;
+        }
+
+        /* 로그인 패널 */
+        .login-panel {
+            padding: 0 50px;
+        }
+
+        /* 헤더 */
+        .login-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .login-header h2 {
+            font-family: "Raleway", sans-serif;
+            font-size: 34px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #7b0d91, #1a3fa8, #0e7a5e, #5c6e00, #8b3a00, #8b0000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .login-header p {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        /* 폼 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: #4b5563;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #ddd6fe;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: "Poppins", sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+            background: #faf9ff;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            border-color: #7c3aed;
+            background: #fff;
+        }
+
+        /* 로그인 버튼 */
+        .btn-primary {
+            width: 100%;
+            background: #7c3aed;
+            color: white;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: "Poppins", sans-serif;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #6d28d9;
+        }
+
+        /* 회원가입 링크 */
+        .secondary-links {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid #ede9fe;
+            text-align: center;
+        }
+
+        .secondary-links a {
+            color: #7c3aed;
+            font-weight: 600;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .secondary-links a:hover {
+            text-decoration: underline;
+        }
+        /* ===== DARK MODE ===== */
+        body.dark-mode::before { background: rgba(10, 10, 20, 0.88); }
+        body.dark-mode .login-container {
+          background: rgba(20, 15, 40, 0.95);
+          border-color: #3b2d6e;
+        }
+        body.dark-mode .back-home-button { color: #a78bfa; }
+        body.dark-mode .login-header h2 {
+          background: linear-gradient(90deg, #c084fc, #818cf8, #34d399, #fbbf24);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+        body.dark-mode .login-header p { color: #9ca3af; }
+        body.dark-mode label { color: #d1d5db; }
+        body.dark-mode input[type="text"],
+        body.dark-mode input[type="password"] {
+          background: #1a1030;
+          border-color: #3b2d6e;
+          color: #e5e7eb;
+        }
+        body.dark-mode input[type="text"]:focus,
+        body.dark-mode input[type="password"]:focus {
+          border-color: #7c3aed;
+          background: #221540;
+        }
+        body.dark-mode .secondary-links { border-top-color: #2a2040; }
+        body.dark-mode .secondary-links a { color: #a78bfa; }
+
+        @keyframes popIn {
+            0%   { transform: scale(0.4); opacity: 0; }
+            100% { transform: scale(1);   opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+  <!-- 사이드바 -->
+  <header id="header">
+    <nav class="nav-menu">
+      <ul>
+        <li><a href="index.html"><i class="bx bx-home"></i><span>홈</span></a></li>
+        <li><a href="login.html"><i class="bx bx-log-in"></i><span>로그인</span></a></li>
+        <li><a href="user_info.html"><i class="bx bx-user"></i><span>회원정보</span></a></li>
+        <li><a href="buysell.html"><i class="bx bx-line-chart"></i><span>투자</span></a></li>
+        <li><a href="invest_list.html"><i class="bx bx-book-content"></i><span>투자종목</span></a></li>
+        <li><a href="community.html"><i class="bx bx-chat"></i><span>커뮤니티</span></a></li>
+        <li><a href="guide.html"><i class="bx bx-help-circle"></i><span>가이드</span></a></li>
+        <li><a href="theme.html"><i class="bx bx-palette"></i><span>테마변경</span></a></li>
+        <li><a href="developer.html"><i class="bx bx-code-alt"></i><span>개발자</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+    <div class="login-container" id="login-container">
+
+        <div class="header-top-bar">
+            <a href="index.html" class="back-home-button">
+                <i class="bx bx-arrow-back"></i> 홈으로
+            </a>
+        </div>
+
+        <!-- 로그인 완료 패널 (기본 숨김) -->
+        <div id="already-logged-in" style="display:none; padding: 40px 50px 48px; text-align:center;">
+            <div id="check-circle" style="
+                width: 110px;
+                height: 110px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, #7c3aed, #a78bfa);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0 auto 28px;
+                box-shadow: 0 8px 28px rgba(124,58,237,0.35);
+                animation: popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275) both;
+            ">
+                <i class="bx bx-check" style="font-size:62px; color:#fff;"></i>
+            </div>
+            <div style="
+                font-family:'Raleway',sans-serif;
+                font-size:28px;
+                font-weight:700;
+                background: linear-gradient(90deg,#7b0d91,#1a3fa8,#0e7a5e,#5c6e00,#8b3a00,#8b0000);
+                -webkit-background-clip:text;
+                -webkit-text-fill-color:transparent;
+                background-clip:text;
+                margin-bottom:10px;
+            ">로그인 완료</div>
+            <div style="font-size:14px; color:#6b7280; margin-bottom:28px;" id="logged-in-email"></div>
+            <button onclick="logout()" style="
+                display:block;
+                width:100%;
+                background:#9ca3af;
+                color:#fff;
+                font-size:15px;
+                font-weight:700;
+                font-family:'Poppins',sans-serif;
+                padding:11px 32px;
+                border-radius:50px;
+                border:none;
+                cursor:pointer;
+                margin-bottom:12px;
+                transition:background 0.2s;
+            " onmouseover="this.style.background='#6b7280'" onmouseout="this.style.background='#9ca3af'">로그아웃</button>
+            <a href="index.html" style="
+                display:block;
+                background:#7c3aed;
+                color:#fff;
+                font-size:15px;
+                font-weight:700;
+                font-family:'Poppins',sans-serif;
+                padding:11px 32px;
+                border-radius:50px;
+                text-decoration:none;
+                text-align:center;
+                transition:background 0.2s;
+            " onmouseover="this.style.background='#6d28d9'" onmouseout="this.style.background='#7c3aed'">메인으로 이동</a>
+        </div>
+
+        <div class="login-panel" id="login-panel">
+
+            <div class="login-header">
+                <h2>로그인</h2>
+                <p>환영합니다. 계정에 접속하여 모의 투자를 시작하세요.</p>
+            </div>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">아이디 (이메일)</label>
+                    <input type="text" id="username" name="username" required autocomplete="off" placeholder="example@email.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">비밀번호</label>
+                    <input type="password" id="password" name="password" required placeholder="••••••••">
+                </div>
+
+                <div id="login-error" style="color:#ef4444; font-size:13px; margin-top:-8px; margin-bottom:8px; display:none;"></div>
+
+                <button type="submit" class="btn-primary" id="login-btn">로그인 하기</button>
+            </form>
+
+            <div class="secondary-links">
+                <a href="registration.html">💡 아직 가입하지 않으셨나요? 회원가입하기</a>
+            </div>
+
+        </div>
+    </div>
+
+  <script src="assets.js"></script>
+</body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // ===== Supabase 초기화 =====
+  const SUPABASE_URL = 'https://hwiyygwtgptlhnojftwe.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3aXl5Z3d0Z3B0bGhub2pmdHdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3NDY3MTksImV4cCI6MjA5NjMyMjcxOX0.KExN3Po1BCr4P2k6-A9S59cgGBwbsEsnc9ZgsAzdGDU';
+  const { createClient } = supabase;
+  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // 테마 적용
+  (function() {
+    if (localStorage.getItem('algodive-theme') === 'dark') {
+      document.body.classList.add('dark-mode');
+    }
+  })();
+
+  // 이미 로그인된 경우 → 로그인 완료 패널 표시
+  sb.auth.getSession().then(({ data }) => {
+    if (data.session) {
+      document.getElementById('login-panel').style.display = 'none';
+      document.getElementById('already-logged-in').style.display = 'block';
+      const email = data.session.user.email;
+      document.getElementById('logged-in-email').textContent = email + ' 으로 로그인되어 있습니다.';
+    }
+  });
+
+  // 로그아웃
+  async function logout() {
+    await sb.auth.signOut();
+    document.getElementById('already-logged-in').style.display = 'none';
+    document.getElementById('login-panel').style.display = 'block';
+  }
+
+  // 로그인 폼 제출
+  document.getElementById('login-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const email    = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const btn      = document.getElementById('login-btn');
+    const errBox   = document.getElementById('login-error');
+
+    btn.textContent = '로그인 중...';
+    btn.disabled = true;
+    errBox.style.display = 'none';
+
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+
+    if (error) {
+      errBox.textContent = '이메일 또는 비밀번호가 올바르지 않습니다.';
+      errBox.style.display = 'block';
+      btn.textContent = '로그인 하기';
+      btn.disabled = false;
+    } else {
+      window.location.href = 'index.html';
+    }
+  });
+</script>
+</html>
+
+
+
+

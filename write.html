@@ -1,0 +1,485 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>글쓰기 - Algo Dive</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Raleway:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; }
+
+    body {
+      font-family: "Poppins", "Noto Sans KR", sans-serif;
+      background: var(--site-background-image) top right no-repeat;
+      background-size: cover;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.65);
+      z-index: 0;
+    }
+
+    body.dark-mode::before { background: rgba(10, 10, 20, 0.88); }
+
+    a { text-decoration: none; }
+
+    /* ===== 사이드바 ===== */
+    #header {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 80px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 15px 12px;
+    }
+
+    .nav-menu ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+    .nav-menu a {
+      display: flex;
+      align-items: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 50px;
+      background: #f0edf8;
+      color: #6d28d9;
+      padding: 0 18px;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: width 0.3s ease, background 0.3s ease, color 0.3s ease;
+    }
+
+    .nav-menu a i { font-size: 22px; flex-shrink: 0; line-height: 1; }
+
+    .nav-menu a span {
+      display: inline-block;
+      padding-left: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      color: #fff;
+    }
+
+    .nav-menu a:hover { width: 140px; background: #7c3aed; color: #fff; }
+    .nav-menu a:hover span { opacity: 1; }
+
+    body.dark-mode .nav-menu a { background: #2a2040; color: #a78bfa; }
+    body.dark-mode .nav-menu a:hover { background: #7c3aed; color: #fff; }
+
+    /* ===== 콘텐츠 ===== */
+    .content {
+      position: relative;
+      z-index: 1;
+      margin-left: 80px;
+      padding: 48px 32px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page-title {
+      font-family: "Raleway", sans-serif;
+      font-size: 38px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #7b0d91, #1a3fa8, #0e7a5e, #5c6e00, #8b3a00, #8b0000);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 24px;
+    }
+
+    /* ===== 글쓰기 카드 ===== */
+    .write-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #ede9fe;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(124, 58, 237, 0.1);
+      padding: 36px 40px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+      max-width: 860px;
+    }
+
+    body.dark-mode .write-card {
+      background: rgba(20, 15, 40, 0.95);
+      border-color: #3b2d6e;
+    }
+
+    /* 제목 입력 */
+    .title-input {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 18px;
+      font-family: "Poppins", "Noto Sans KR", sans-serif;
+      font-weight: 600;
+      border: 1.5px solid #ddd6fe;
+      border-radius: 10px;
+      outline: none;
+      background: #faf9ff;
+      color: #1f2937;
+      transition: border-color 0.2s;
+    }
+
+    .title-input:focus { border-color: #7c3aed; background: #fff; }
+    .title-input::placeholder { color: #9ca3af; font-weight: 400; }
+
+    body.dark-mode .title-input {
+      background: #1a1030;
+      border-color: #3b2d6e;
+      color: #e5e7eb;
+    }
+    body.dark-mode .title-input:focus { border-color: #7c3aed; background: #221540; }
+
+    /* 내용 입력 */
+    .content-input {
+      width: 100%;
+      height: 340px;
+      padding: 16px;
+      font-size: 15px;
+      font-family: "Poppins", "Noto Sans KR", sans-serif;
+      border: 1.5px solid #ddd6fe;
+      border-radius: 10px;
+      outline: none;
+      background: #faf9ff;
+      color: #1f2937;
+      resize: vertical;
+      transition: border-color 0.2s;
+      line-height: 1.7;
+    }
+
+    .content-input:focus { border-color: #7c3aed; background: #fff; }
+    .content-input::placeholder { color: #9ca3af; }
+
+    body.dark-mode .content-input {
+      background: #1a1030;
+      border-color: #3b2d6e;
+      color: #e5e7eb;
+    }
+    body.dark-mode .content-input:focus { border-color: #7c3aed; background: #221540; }
+
+    /* 이미지 삽입 영역 */
+    .image-section {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .image-upload-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: #f0edf8;
+      color: #6d28d9;
+      border: 1.5px dashed #a78bfa;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: "Poppins", sans-serif;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .image-upload-btn:hover { background: #ede9fe; border-color: #7c3aed; }
+    .image-upload-btn i { font-size: 20px; }
+
+    body.dark-mode .image-upload-btn {
+      background: #2a2040;
+      border-color: #4c3a7a;
+      color: #a78bfa;
+    }
+    body.dark-mode .image-upload-btn:hover { background: #3b2d6e; }
+
+    #image-input { display: none; }
+
+    /* 이미지 미리보기 */
+    .image-preview-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .preview-item {
+      position: relative;
+      width: 80px;
+      height: 80px;
+    }
+
+    .preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1.5px solid #ddd6fe;
+    }
+
+    .preview-item .remove-img {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ef4444;
+      color: #fff;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+    }
+
+    /* 에러/성공 메시지 */
+    .msg { font-size: 13px; min-height: 1em; }
+    .msg.error { color: #ef4444; }
+    .msg.success { color: #059669; }
+
+    /* 하단 버튼 영역 */
+    .bottom-btns {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .btn-cancel {
+      padding: 12px 32px;
+      border-radius: 50px;
+      border: 1.5px solid #9ca3af;
+      background: transparent;
+      color: #6b7280;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: "Poppins", sans-serif;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-cancel:hover { background: #f3f4f6; color: #374151; }
+
+    body.dark-mode .btn-cancel { border-color: #4b5563; color: #9ca3af; }
+    body.dark-mode .btn-cancel:hover { background: #1f2937; color: #d1d5db; }
+
+    .btn-submit {
+      padding: 12px 36px;
+      border-radius: 50px;
+      border: none;
+      background: #7c3aed;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: "Poppins", sans-serif;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 4px 16px rgba(124, 58, 237, 0.3);
+    }
+
+    .btn-submit:hover { background: #6d28d9; transform: translateY(-1px); }
+    .btn-submit:disabled { background: #a78bfa; cursor: not-allowed; transform: none; }
+  </style>
+</head>
+<body>
+
+  <!-- 사이드바 -->
+  <header id="header">
+    <nav class="nav-menu">
+      <ul>
+        <li><a href="index.html"><i class="bx bx-home"></i><span>홈</span></a></li>
+        <li><a href="login.html"><i class="bx bx-log-in"></i><span>로그인</span></a></li>
+        <li><a href="user_info.html"><i class="bx bx-user"></i><span>회원정보</span></a></li>
+        <li><a href="buysell.html"><i class="bx bx-line-chart"></i><span>투자</span></a></li>
+        <li><a href="invest_list.html"><i class="bx bx-book-content"></i><span>투자종목</span></a></li>
+        <li><a href="community.html"><i class="bx bx-chat"></i><span>커뮤니티</span></a></li>
+        <li><a href="guide.html"><i class="bx bx-help-circle"></i><span>가이드</span></a></li>
+        <li><a href="theme.html"><i class="bx bx-palette"></i><span>테마변경</span></a></li>
+        <li><a href="developer.html"><i class="bx bx-code-alt"></i><span>개발자</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="content">
+    <div style="width:100%;max-width:860px;">
+    <h1 class="page-title">글쓰기</h1>
+
+    <div class="write-card">
+
+      <!-- 제목 -->
+      <input type="text" class="title-input" id="post-title" placeholder="제목을 입력하세요" maxlength="100">
+
+      <!-- 내용 -->
+      <textarea class="content-input" id="post-content" placeholder="내용을 입력하세요"></textarea>
+
+      <!-- 이미지 삽입 -->
+      <div class="image-section">
+        <label class="image-upload-btn" for="image-input">
+          <i class="bx bx-image-add"></i> 이미지 삽입
+        </label>
+        <input type="file" id="image-input" accept="image/*" multiple>
+        <div class="image-preview-wrap" id="image-preview-wrap"></div>
+      </div>
+
+      <!-- 메시지 -->
+      <div class="msg" id="msg"></div>
+
+      <!-- 버튼 -->
+      <div class="bottom-btns">
+        <button class="btn-cancel" onclick="history.back()">취소</button>
+        <button class="btn-submit" id="btn-submit" onclick="submitPost()">등록</button>
+      </div>
+
+    </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://hwiyygwtgptlhnojftwe.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3aXl5Z3d0Z3B0bGhub2pmdHdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3NDY3MTksImV4cCI6MjA5NjMyMjcxOX0.KExN3Po1BCr4P2k6-A9S59cgGBwbsEsnc9ZgsAzdGDU';
+    const { createClient } = supabase;
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // 테마 적용
+    if (localStorage.getItem('algodive-theme') === 'dark') {
+      document.body.classList.add('dark-mode');
+    }
+
+    // 선택된 이미지 파일 목록
+    let selectedFiles = [];
+
+    // 이미지 선택 처리
+    document.getElementById('image-input').addEventListener('change', function(e) {
+      const files = Array.from(e.target.files);
+      files.forEach(file => {
+        if (selectedFiles.length >= 5) {
+          showMsg('이미지는 최대 5장까지 첨부할 수 있습니다.', 'error');
+          return;
+        }
+        selectedFiles.push(file);
+        addPreview(file, selectedFiles.length - 1);
+      });
+      this.value = '';
+    });
+
+    function addPreview(file, idx) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const wrap = document.getElementById('image-preview-wrap');
+        const item = document.createElement('div');
+        item.className = 'preview-item';
+        item.dataset.idx = idx;
+        item.innerHTML = `
+          <img src="${e.target.result}" alt="미리보기">
+          <button class="remove-img" onclick="removeImage(this)"><i class="bx bx-x"></i></button>
+        `;
+        wrap.appendChild(item);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeImage(btn) {
+      const item = btn.closest('.preview-item');
+      const idx = parseInt(item.dataset.idx);
+      selectedFiles.splice(idx, 1);
+      item.remove();
+      // idx 재정렬
+      document.querySelectorAll('.preview-item').forEach((el, i) => {
+        el.dataset.idx = i;
+      });
+    }
+
+    function showMsg(text, type) {
+      const el = document.getElementById('msg');
+      el.textContent = text;
+      el.className = 'msg ' + type;
+    }
+
+    async function submitPost() {
+      const title   = document.getElementById('post-title').value.trim();
+      const content = document.getElementById('post-content').value.trim();
+      const btn     = document.getElementById('btn-submit');
+
+      if (!title) { showMsg('제목을 입력해주세요.', 'error'); return; }
+      if (!content) { showMsg('내용을 입력해주세요.', 'error'); return; }
+
+      btn.textContent = '등록 중...';
+      btn.disabled = true;
+      showMsg('', '');
+
+      // 로그인 확인
+      const { data: sessionData } = await sb.auth.getSession();
+      if (!sessionData.session) {
+        showMsg('로그인이 필요합니다.', 'error');
+        btn.textContent = '등록';
+        btn.disabled = false;
+        return;
+      }
+
+      const user = sessionData.session.user;
+      const nickname = user.user_metadata?.nickname || user.email;
+
+      // 이미지 업로드 (있을 경우)
+      let imageUrls = [];
+      for (const file of selectedFiles) {
+        const ext = file.name.split('.').pop();
+        const path = `posts/${user.id}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+        const { data: uploadData, error: uploadError } = await sb.storage
+          .from('post-images')
+          .upload(path, file);
+
+        if (uploadError) {
+          console.warn('이미지 업로드 실패:', uploadError.message);
+        } else {
+          const { data: urlData } = sb.storage.from('post-images').getPublicUrl(path);
+          imageUrls.push(urlData.publicUrl);
+        }
+      }
+
+      // 게시글 DB 저장
+      const { error } = await sb.from('posts').insert({
+        title,
+        content,
+        author_id: user.id,
+        author_name: nickname,
+        image_urls: imageUrls,
+        likes: 0,
+        comment_count: 0,
+      });
+
+      if (error) {
+        showMsg('등록 중 오류가 발생했습니다: ' + error.message, 'error');
+        btn.textContent = '등록';
+        btn.disabled = false;
+      } else {
+        showMsg('✓ 게시글이 등록되었습니다!', 'success');
+        setTimeout(() => {
+          window.location.href = 'community.html';
+        }, 1200);
+      }
+    }
+  </script>
+
+  <script src="assets.js"></script>
+</body>
+</html>
+
+
+
+

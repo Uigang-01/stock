@@ -1,0 +1,744 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>종목별 수익률 - Algo Dive</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Raleway:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; min-height: 100%; }
+
+    body {
+      font-family: "Poppins", "Noto Sans KR", sans-serif;
+      background: var(--site-background-image) top right no-repeat;
+      background-size: cover;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.65);
+      z-index: 0;
+    }
+
+    body.dark-mode::before { background: rgba(10, 10, 20, 0.88); }
+    a { text-decoration: none; }
+    button { font: inherit; cursor: pointer; }
+
+    /* ── 사이드바 ──────────────────────────────────── */
+    #header {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 80px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 15px 12px;
+    }
+
+    .nav-menu ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+    .nav-menu a {
+      display: flex;
+      align-items: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 50px;
+      background: #f0edf8;
+      color: #6d28d9;
+      padding: 0 18px;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: width 0.3s ease, background 0.3s ease, color 0.3s ease;
+    }
+
+    .nav-menu a i { font-size: 22px; flex-shrink: 0; line-height: 1; }
+
+    .nav-menu a span {
+      display: inline-block;
+      padding-left: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      color: #fff;
+    }
+
+    .nav-menu a:hover,
+    .nav-menu .active { width: 140px; background: #7c3aed; color: #fff; }
+    .nav-menu a:hover span,
+    .nav-menu .active span { opacity: 1; }
+
+    body.dark-mode .nav-menu a { background: #2a2040; color: #a78bfa; }
+    body.dark-mode .nav-menu a:hover,
+    body.dark-mode .nav-menu .active { background: #7c3aed; color: #fff; }
+
+    /* ── 메인 콘텐츠 ───────────────────────────────── */
+    .content {
+      position: relative;
+      z-index: 1;
+      margin-left: 80px;
+      min-height: 100vh;
+      padding: 46px 44px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .list-page {
+      width: 100%;
+      max-width: 1080px;
+    }
+
+    /* ── 페이지 타이틀 ─────────────────────────────── */
+    .page-title {
+      font-family: "Raleway", sans-serif;
+      font-size: 42px;
+      font-weight: 700;
+      background: linear-gradient(90deg,#7b0d91,#1a3fa8,#0e7a5e,#5c6e00,#8b3a00,#8b0000);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+    }
+
+    .page-subtitle {
+      font-size: 15px;
+      color: #6b7280;
+      margin-bottom: 24px;
+    }
+
+    body.dark-mode .page-subtitle { color: #9ca3af; }
+
+    .back-user-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 17px;
+      margin-bottom: 18px;
+      border-radius: 50px;
+      border: 1.5px solid #ddd6fe;
+      background: rgba(255,255,255,0.9);
+      color: #6d28d9;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(124,58,237,0.1);
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .back-user-button:hover {
+      background: #ede9fe;
+      transform: translateY(-1px);
+    }
+
+    .back-user-button i { font-size: 18px; }
+    body.dark-mode .back-user-button {
+      background: #2a2040;
+      border-color: #3b2d6e;
+      color: #a78bfa;
+    }
+    body.dark-mode .back-user-button:hover { background: #3b2d6e; }
+
+    /* ── 카드 공통 ─────────────────────────────────── */
+    .section-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #ede9fe;
+      border-radius: 18px;
+      box-shadow: 0 8px 40px rgba(124, 58, 237, 0.13);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    body.dark-mode .section-card {
+      background: rgba(20, 15, 40, 0.95);
+      border-color: #3b2d6e;
+    }
+
+    /* ── 총 수익률 배너 카드 ───────────────────────── */
+    .total-banner {
+      background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 58%, #38bdf8 100%);
+      padding: 30px 34px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .total-banner-left .label {
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.85;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .total-banner-left .label i { font-size: 16px; }
+
+    .total-rate-value {
+      font-family: "Raleway", sans-serif;
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .total-rate-value.profit { color: #fda4af; }
+    .total-rate-value.loss   { color: #93c5fd; }
+    .total-rate-value.neutral { color: #fff; }
+
+    .total-banner-left .sub {
+      font-size: 14px;
+      opacity: 0.82;
+    }
+
+    /* 오른쪽 두 개 수치 박스 */
+    .total-banner-right {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .stat-box {
+      min-width: 170px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    .stat-box-label {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.82;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .stat-box-value {
+      font-family: "Raleway", sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .stat-box-sub {
+      font-size: 12px;
+      opacity: 0.75;
+      margin-top: 2px;
+    }
+
+    /* ── 섹션 헤더 ─────────────────────────────────── */
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      border-bottom: 1px solid #ede9fe;
+      background: #f5f3ff;
+    }
+
+    body.dark-mode .card-header {
+      background: #1a1030;
+      border-bottom-color: #3b2d6e;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #3b0764;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    body.dark-mode .section-title { color: #e9d5ff; }
+    .section-title i { color: #7c3aed; font-size: 18px; }
+
+    .holding-count {
+      font-size: 13px;
+      color: #9ca3af;
+      font-weight: 600;
+    }
+
+    /* ── 종목 카드 그리드 ──────────────────────────── */
+    .holdings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+      padding: 22px;
+    }
+
+    .holding-card {
+      background: #fff;
+      border: 1.5px solid #ede9fe;
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
+    }
+
+    .holding-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 28px rgba(124, 58, 237, 0.12);
+      border-color: #a78bfa;
+    }
+
+    body.dark-mode .holding-card {
+      background: #1a1030;
+      border-color: #3b2d6e;
+    }
+
+    body.dark-mode .holding-card:hover { border-color: #7c3aed; }
+
+    /* 카드 상단: 종목명 + 수익률 배지 */
+    .holding-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .holding-ticker {
+      font-family: "Raleway", sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #3b0764;
+    }
+
+    body.dark-mode .holding-ticker { color: #e9d5ff; }
+
+    .holding-name {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
+
+    .rate-badge {
+      padding: 5px 14px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .rate-badge.profit { background: #fde8ef; color: #e11d48; }
+    .rate-badge.loss   { background: #dbeafe; color: #2563eb; }
+    .rate-badge.neutral { background: #f3f4f6; color: #6b7280; }
+
+    body.dark-mode .rate-badge.profit { background: #3b0020; color: #fb7185; }
+    body.dark-mode .rate-badge.loss   { background: #1e2f55; color: #60a5fa; }
+    body.dark-mode .rate-badge.neutral { background: #2a2040; color: #9ca3af; }
+
+    /* 수익/손실 금액 강조 */
+    .holding-pnl {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    body.dark-mode .holding-pnl { color: #e5e7eb; }
+    .holding-pnl.profit { color: #e11d48; }
+    .holding-pnl.loss   { color: #2563eb; }
+
+    /* 상세 수치 그리드 */
+    .holding-details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .detail-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .detail-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    body.dark-mode .detail-value { color: #d1d5db; }
+
+    /* 진행 바 (평단 → 현재가) */
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #9ca3af;
+      font-weight: 600;
+    }
+
+    .progress-bar-bg {
+      height: 6px;
+      border-radius: 4px;
+      background: #ede9fe;
+      overflow: hidden;
+    }
+
+    body.dark-mode .progress-bar-bg { background: #2a2040; }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.6s ease;
+    }
+
+    .progress-bar-fill.profit { background: linear-gradient(90deg, #f43f5e, #e11d48); }
+    .progress-bar-fill.loss   { background: linear-gradient(90deg, #3b82f6, #2563eb); }
+    .progress-bar-fill.neutral { background: #a78bfa; }
+
+    /* ── 빈 상태 ───────────────────────────────────── */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 60px 20px;
+      color: #9ca3af;
+      font-size: 15px;
+      text-align: center;
+    }
+
+    .empty-state i { font-size: 52px; color: #ddd6fe; }
+    body.dark-mode .empty-state i { color: #3b2d6e; }
+    body.dark-mode .empty-state { color: #6b7280; }
+
+    /* ── 로딩 ──────────────────────────────────────── */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid #ede9fe;
+      border-top-color: #7c3aed;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 48px auto;
+    }
+
+    /* ── 하단 버튼 ─────────────────────────────────── */
+    .actions {
+      padding: 20px 22px;
+      display: flex;
+      justify-content: center;
+      border-top: 1px solid #ede9fe;
+    }
+
+    body.dark-mode .actions { border-top-color: #3b2d6e; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 32px;
+      border-radius: 50px;
+      border: 1.5px solid #ddd6fe;
+      background: #fff;
+      color: #6d28d9;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: "Poppins", sans-serif;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-secondary:hover { background: #f5f3ff; transform: translateY(-1px); }
+
+    body.dark-mode .btn-secondary { background: #2a2040; color: #a78bfa; border-color: #3b2d6e; }
+    body.dark-mode .btn-secondary:hover { background: #3b2d6e; }
+
+    @media (max-width: 760px) {
+      .content { margin-left: 0; padding: 82px 16px 32px; }
+      .total-banner { flex-direction: column; }
+      .total-banner-right { width: 100%; }
+      .stat-box { flex: 1; min-width: 0; }
+      .holdings-grid { grid-template-columns: 1fr; padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header id="header">
+    <nav class="nav-menu">
+      <ul>
+        <li><a href="index.html"><i class="bx bx-home"></i><span>홈</span></a></li>
+        <li><a href="login.html"><i class="bx bx-log-in"></i><span>로그인</span></a></li>
+        <li><a href="user_info.html"><i class="bx bx-user"></i><span>회원정보</span></a></li>
+        <li><a href="buysell.html"><i class="bx bx-line-chart"></i><span>투자</span></a></li>
+        <li><a href="invest_list.html"><i class="bx bx-book-content"></i><span>투자종목</span></a></li>
+        <li><a href="community.html"><i class="bx bx-chat"></i><span>커뮤니티</span></a></li>
+        <li><a href="guide.html"><i class="bx bx-help-circle"></i><span>가이드</span></a></li>
+        <li><a href="theme.html"><i class="bx bx-palette"></i><span>테마변경</span></a></li>
+        <li><a href="developer.html"><i class="bx bx-code-alt"></i><span>개발자</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="content">
+    <div class="list-page">
+
+      <h1 class="page-title">종목별 수익률</h1>
+      <p class="page-subtitle">보유 중인 종목의 총 수익률과 개별 수익 현황을 확인하세요.</p>
+      <a href="user_info.html" class="back-user-button">
+        <i class="bx bx-arrow-back"></i>
+        회원정보로 돌아가기
+      </a>
+
+      <!-- ① 총 수익률 배너 -->
+      <div class="section-card">
+        <div class="total-banner" id="total-banner">
+          <div class="total-banner-left">
+            <div class="label"><i class="bx bx-wallet"></i> 포트폴리오 총 수익률</div>
+            <div class="total-rate-value neutral" id="total-rate-big">-</div>
+            <div class="sub" id="total-pnl-sub">누적 손익: -</div>
+          </div>
+          <div class="total-banner-right">
+            <div class="stat-box">
+              <div class="stat-box-label"><i class="bx bx-money"></i> 투자 원금</div>
+              <div class="stat-box-value" id="stat-invested">-</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-box-label"><i class="bx bx-bar-chart-alt-2"></i> 현재 평가 총액</div>
+              <div class="stat-box-value" id="stat-eval">-</div>
+              <div class="stat-box-sub" id="stat-cash-label">예수금 포함</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ② 종목별 수익률 카드 리스트 -->
+      <div class="section-card">
+        <div class="card-header">
+          <div class="section-title">
+            <i class="bx bx-list-ul"></i>
+            보유 종목별 수익률
+          </div>
+          <span class="holding-count" id="holding-count"></span>
+        </div>
+        <div class="holdings-grid" id="holdings-grid">
+          <div class="spinner"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://hwiyygwtgptlhnojftwe.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3aXl5Z3d0Z3B0bGhub2pmdHdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3NDY3MTksImV4cCI6MjA5NjMyMjcxOX0.KExN3Po1BCr4P2k6-A9S59cgGBwbsEsnc9ZgsAzdGDU';
+    const { createClient } = supabase;
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    if (localStorage.getItem('algodive-theme') === 'dark') document.body.classList.add('dark-mode');
+
+    const ASSETS = {
+      BTC:  { name: '비트코인',  market: 'KRW-BTC' },
+      ETH:  { name: '이더리움',  market: 'KRW-ETH' },
+      XRP:  { name: '리플',      market: 'KRW-XRP' },
+      DOGE: { name: '도지코인',  market: 'KRW-DOGE' },
+      SOL:  { name: '솔라나',    market: 'KRW-SOL' },
+    };
+
+    let userData = { cash: 10_000_000, holdings: {}, history: [], syncedProfileAsset: 10_000_000 };
+    let currentPrices = {};
+
+    function fmtPrice(v) {
+      if (v === null || v === undefined || isNaN(v)) return '-';
+      return Number(v).toLocaleString('ko-KR');
+    }
+
+    function fmtRate(v) {
+      if (v === null || v === undefined || isNaN(v)) return '-';
+      const sign = v > 0 ? '+' : '';
+      return `${sign}${Number(v).toFixed(2)}%`;
+    }
+
+    function rateClass(v) {
+      if (!v || isNaN(v)) return 'neutral';
+      return v > 0 ? 'profit' : v < 0 ? 'loss' : 'neutral';
+    }
+
+    async function fetchAllPrices() {
+      const markets = Object.values(ASSETS).map(a => a.market).join(',');
+      try {
+        const res = await fetch(`https://api.upbit.com/v1/ticker?markets=${markets}`);
+        const json = await res.json();
+        json.forEach(item => {
+          const ticker = Object.keys(ASSETS).find(k => ASSETS[k].market === item.market);
+          if (ticker) currentPrices[ticker] = item.trade_price;
+        });
+      } catch (e) { console.warn('가격 조회 실패', e); }
+    }
+
+    function renderTotalSummary() {
+      const entries = Object.entries(userData.holdings || {}).filter(([, h]) => h.qty > 1e-9);
+      const evalHoldings = entries.reduce((sum, [asset, h]) => sum + (currentPrices[asset] || 0) * h.qty, 0);
+      const totalEval    = (userData.cash || 0) + evalHoldings;
+      const invested     = userData.syncedProfileAsset || 10_000_000;
+      const totalPnl     = totalEval - invested;
+      const totalRate    = invested > 0 ? (totalPnl / invested) * 100 : 0;
+      const cls          = rateClass(totalRate);
+      const sign         = totalPnl >= 0 ? '+' : '';
+
+      const bigEl = document.getElementById('total-rate-big');
+      bigEl.textContent = fmtRate(totalRate);
+      bigEl.className = `total-rate-value ${cls}`;
+
+      document.getElementById('total-pnl-sub').textContent =
+        `누적 손익: ${sign}${fmtPrice(Math.round(totalPnl))}원`;
+      document.getElementById('stat-invested').textContent =
+        `${fmtPrice(Math.round(invested))}원`;
+      document.getElementById('stat-eval').textContent =
+        `${fmtPrice(Math.round(totalEval))}원`;
+    }
+
+    function renderHoldings() {
+      const grid = document.getElementById('holdings-grid');
+      const entries = Object.entries(userData.holdings || {}).filter(([, h]) => h.qty > 1e-9);
+
+      document.getElementById('holding-count').textContent =
+        entries.length ? `${entries.length}종목 보유 중` : '';
+
+      if (!entries.length) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1;">
+            <i class="bx bx-bar-chart-alt-2"></i>
+            <span>보유 중인 종목이 없습니다.<br>투자 페이지에서 종목을 매수해보세요!</span>
+          </div>`;
+        return;
+      }
+
+      // 수익률 높은 순 정렬
+      entries.sort(([, a], [, b]) => {
+        const rateA = a.avgPrice > 0 ? (currentPrices[Object.keys(userData.holdings).find(k => userData.holdings[k] === a)] || 0) / a.avgPrice - 1 : 0;
+        const rateB = b.avgPrice > 0 ? (currentPrices[Object.keys(userData.holdings).find(k => userData.holdings[k] === b)] || 0) / b.avgPrice - 1 : 0;
+        return rateB - rateA;
+      });
+
+      grid.innerHTML = entries.map(([asset, h]) => {
+        const price    = currentPrices[asset] || 0;
+        const evalVal  = price * h.qty;
+        const pnl      = (price - h.avgPrice) * h.qty;
+        const pnlPct   = h.avgPrice > 0 ? (price - h.avgPrice) / h.avgPrice * 100 : 0;
+        const cls      = rateClass(pnlPct);
+        const sign     = pnl >= 0 ? '+' : '';
+        const assetName = ASSETS[asset]?.name || asset;
+
+        // 진행 바: 평단가 대비 현재가 위치 (50% = 동일, 범위 ±30%)
+        const barPct   = Math.min(100, Math.max(0, 50 + (pnlPct / 30) * 50));
+
+        return `
+          <div class="holding-card">
+            <div class="holding-card-top">
+              <div>
+                <div class="holding-ticker">${asset}</div>
+                <div class="holding-name">${assetName}</div>
+              </div>
+              <div class="rate-badge ${cls}">${fmtRate(pnlPct)}</div>
+            </div>
+
+            <div>
+              <div class="holding-pnl ${cls}">${sign}${fmtPrice(Math.round(pnl))}원</div>
+            </div>
+
+            <div class="holding-details">
+              <div class="detail-item">
+                <div class="detail-label">보유 수량</div>
+                <div class="detail-value">${h.qty.toFixed(6)}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">평가 금액</div>
+                <div class="detail-value">${fmtPrice(Math.round(evalVal))}원</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">평균 매수가</div>
+                <div class="detail-value">${fmtPrice(Math.round(h.avgPrice))}원</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">현재가</div>
+                <div class="detail-value">${fmtPrice(price)}원</div>
+              </div>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-labels">
+                <span>평단가</span>
+                <span>현재가</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill ${cls}" style="width:${barPct}%"></div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function loadData() {
+      const { data: session } = await sb.auth.getSession();
+      const user = session.session?.user || null;
+      const grid = document.getElementById('holdings-grid');
+
+      if (!user) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1;">
+            <i class="bx bx-lock-alt"></i>
+            <span>로그인 후 종목별 수익률을 확인할 수 있습니다.</span>
+          </div>`;
+        return;
+      }
+
+      const { data: tradingRow } = await sb
+        .from('user_trading_data')
+        .select('data')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (tradingRow?.data) {
+        userData = { ...userData, ...tradingRow.data };
+      }
+
+      await fetchAllPrices();
+      renderTotalSummary();
+      renderHoldings();
+    }
+
+    loadData();
+  </script>
+  <script src="assets.js"></script>
+</body>
+</html>
+
+
+
+

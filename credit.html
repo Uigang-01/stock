@@ -1,0 +1,567 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>자산 충전 - Algo Dive</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Raleway:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; min-height: 100%; }
+
+    body {
+      font-family: "Poppins", "Noto Sans KR", sans-serif;
+      background: var(--site-background-image) top right no-repeat;
+      background-size: cover;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.65);
+      z-index: 0;
+    }
+
+    a { text-decoration: none; }
+
+    #header {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 80px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 15px 12px;
+    }
+
+    .nav-menu ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+    .nav-menu a {
+      display: flex;
+      align-items: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 50px;
+      background: #f0edf8;
+      color: #6d28d9;
+      padding: 0 18px;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: width 0.3s ease, background 0.3s ease, color 0.3s ease;
+    }
+
+    .nav-menu a i { font-size: 22px; flex-shrink: 0; line-height: 1; }
+
+    .nav-menu a span {
+      display: inline-block;
+      padding-left: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      color: #fff;
+    }
+
+    .nav-menu a:hover,
+    .nav-menu .active { width: 140px; background: #7c3aed; color: #fff; }
+    .nav-menu a:hover span,
+    .nav-menu .active span { opacity: 1; }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      margin-left: 80px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 32px;
+    }
+
+    .charge-card {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #ede9fe;
+      border-radius: 24px;
+      box-shadow: 0 8px 40px rgba(124, 58, 237, 0.13);
+      overflow: hidden;
+      display: none;
+    }
+
+    .card-banner {
+      min-height: 126px;
+      background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 58%, #38bdf8 100%);
+      padding: 28px 34px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .banner-title h1 {
+      font-family: "Raleway", sans-serif;
+      font-size: 30px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .banner-title p { font-size: 14px; opacity: 0.9; }
+
+    .asset-box {
+      min-width: 210px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      text-align: right;
+      backdrop-filter: blur(8px);
+    }
+
+    .asset-label { font-size: 12px; font-weight: 700; opacity: 0.85; margin-bottom: 4px; }
+    .asset-value { font-family: "Raleway", sans-serif; font-size: 24px; font-weight: 700; }
+
+    .card-body { padding: 30px 34px 34px; }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #3b0764;
+      margin-bottom: 18px;
+    }
+
+    .section-title i { font-size: 20px; color: #7c3aed; }
+
+    .amount-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .amount-btn {
+      min-height: 116px;
+      border: 1.5px solid #ede9fe;
+      border-radius: 16px;
+      background: #fff;
+      color: #1f2937;
+      cursor: pointer;
+      font-family: "Poppins", "Noto Sans KR", sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 20px;
+      transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s, background 0.16s;
+      text-align: left;
+    }
+
+    .amount-btn:hover {
+      transform: translateY(-2px);
+      border-color: #a78bfa;
+      background: #faf9ff;
+      box-shadow: 0 8px 24px rgba(124, 58, 237, 0.12);
+    }
+
+    .amount-btn i {
+      font-size: 24px;
+      color: #7c3aed;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #ede9fe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .amount-main { font-size: 20px; font-weight: 800; color: #3b0764; }
+    .amount-sub { font-size: 12px; color: #9ca3af; font-weight: 600; }
+
+    .notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #f5f3ff;
+      color: #6d28d9;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .notice i { font-size: 18px; margin-top: 2px; }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 50px;
+      border: 1.5px solid #ddd6fe;
+      background: #fff;
+      color: #6d28d9;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: "Poppins", sans-serif;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-secondary:hover { background: #f5f3ff; transform: translateY(-1px); }
+
+    .not-logged-in {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      text-align: center;
+    }
+
+    .not-logged-in .lock-icon {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7c3aed, #a78bfa);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 28px rgba(124,58,237,0.3);
+    }
+
+    .not-logged-in .lock-icon i { font-size: 40px; color: #fff; }
+    .not-logged-in h2 { font-family: "Raleway", sans-serif; font-size: 28px; font-weight: 700; color: #3b0764; }
+    .not-logged-in p { font-size: 15px; color: #6b7280; }
+
+    .btn-go-login {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 36px;
+      background: #7c3aed;
+      color: #fff;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: "Poppins", sans-serif;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 4px 16px rgba(124,58,237,0.3);
+    }
+
+    .btn-go-login:hover { background: #6d28d9; transform: translateY(-1px); }
+
+    .loading-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 200px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid #ede9fe;
+      border-top-color: #7c3aed;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f2937;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: "Poppins", sans-serif;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 9999;
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: min(92vw, 760px);
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.success { background: #059669; }
+    .toast.error { background: #e11d48; }
+
+    body.dark-mode::before { background: rgba(10, 10, 20, 0.88); }
+    body.dark-mode .nav-menu a { background: #2a2040; color: #a78bfa; }
+    body.dark-mode .nav-menu a:hover,
+    body.dark-mode .nav-menu .active { background: #7c3aed; color: #fff; }
+    body.dark-mode .charge-card { background: rgba(20, 15, 40, 0.95); border-color: #3b2d6e; }
+    body.dark-mode .section-title { color: #e9d5ff; }
+    body.dark-mode .amount-btn { background: #1a1030; border-color: #3b2d6e; color: #e5e7eb; }
+    body.dark-mode .amount-btn:hover { background: #221540; border-color: #7c3aed; }
+    body.dark-mode .amount-main { color: #e9d5ff; }
+    body.dark-mode .amount-sub { color: #9ca3af; }
+    body.dark-mode .amount-btn i { background: #2a2040; color: #a78bfa; }
+    body.dark-mode .notice { background: #1a1030; color: #a78bfa; }
+    body.dark-mode .btn-secondary { background: #2a2040; color: #a78bfa; border-color: #3b2d6e; }
+    body.dark-mode .btn-secondary:hover { background: #3b2d6e; }
+    body.dark-mode .not-logged-in h2 { color: #e9d5ff; }
+    body.dark-mode .not-logged-in p { color: #9ca3af; }
+
+    @media (max-width: 760px) {
+      .content { margin-left: 0; padding: 82px 16px 32px; }
+      .card-banner { flex-direction: column; align-items: flex-start; }
+      .asset-box { width: 100%; text-align: left; }
+      .amount-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .actions { flex-direction: column; }
+      .btn-secondary { width: 100%; }
+    }
+
+    @media (max-width: 480px) {
+      .amount-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header id="header">
+    <nav class="nav-menu">
+      <ul>
+        <li><a href="index.html"><i class="bx bx-home"></i><span>홈</span></a></li>
+        <li><a href="login.html"><i class="bx bx-log-in"></i><span>로그인</span></a></li>
+        <li><a href="user_info.html"><i class="bx bx-user"></i><span>회원정보</span></a></li>
+        <li><a href="buysell.html"><i class="bx bx-line-chart"></i><span>투자</span></a></li>
+        <li><a href="invest_list.html"><i class="bx bx-book-content"></i><span>투자종목</span></a></li>
+        <li><a href="community.html"><i class="bx bx-chat"></i><span>커뮤니티</span></a></li>
+        <li><a href="guide.html"><i class="bx bx-help-circle"></i><span>가이드</span></a></li>
+        <li><a href="theme.html"><i class="bx bx-palette"></i><span>테마변경</span></a></li>
+        <li><a href="developer.html"><i class="bx bx-code-alt"></i><span>개발자</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="content">
+    <div class="loading-wrap" id="loading">
+      <div class="spinner"></div>
+    </div>
+
+    <div class="not-logged-in" id="not-logged-in">
+      <div class="lock-icon"><i class="bx bx-lock-alt"></i></div>
+      <h2>로그인이 필요합니다</h2>
+      <p>자산을 충전하려면 먼저 로그인해주세요.</p>
+      <a href="login.html" class="btn-go-login">
+        <i class="bx bx-log-in"></i> 로그인하러 가기
+      </a>
+    </div>
+
+    <div class="charge-card" id="charge-card">
+      <div class="card-banner">
+        <div class="banner-title">
+          <h1>자산 충전</h1>
+          <p>원하는 금액을 선택하면 모의투자 예수금에 바로 반영됩니다.</p>
+        </div>
+        <div class="asset-box">
+          <div class="asset-label">현재 보유 자산</div>
+          <div class="asset-value" id="asset-display">-</div>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="section-title">
+          <i class="bx bx-credit-card"></i>
+          <span>충전 금액 선택</span>
+        </div>
+
+        <div class="amount-grid" id="amount-grid"></div>
+
+        <div class="actions">
+          <button class="btn-secondary" type="button" onclick="location.href='user_info.html'">
+            <i class="bx bx-arrow-back"></i> 회원정보로 돌아가기
+          </button>
+          <button class="btn-secondary" type="button" onclick="location.href='credit_history.html'">
+            <i class="bx bx-line-chart"></i> 충전 내역으로 이동
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://hwiyygwtgptlhnojftwe.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3aXl5Z3d0Z3B0bGhub2pmdHdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3NDY3MTksImV4cCI6MjA5NjMyMjcxOX0.KExN3Po1BCr4P2k6-A9S59cgGBwbsEsnc9ZgsAzdGDU';
+    const { createClient } = supabase;
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    if (localStorage.getItem('algodive-theme') === 'dark') {
+      document.body.classList.add('dark-mode');
+    }
+
+    const AMOUNTS = [100000, 500000, 1000000, 5000000, 10000000, 50000000];
+    let currentUser = null;
+    let currentAsset = 0;
+    let isCharging = false;
+
+    function formatWon(value) {
+      return Number(value || 0).toLocaleString('ko-KR') + ' 원';
+    }
+
+    function showToast(message, type) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = 'toast show ' + (type || '');
+      setTimeout(() => toast.className = 'toast', 2600);
+    }
+
+    function renderAmountButtons() {
+      const grid = document.getElementById('amount-grid');
+      grid.innerHTML = AMOUNTS.map(amount => `
+        <button class="amount-btn" type="button" onclick="chargeAsset(${amount})">
+          <i class="bx bx-plus-circle"></i>
+          <span class="amount-main">${formatWon(amount)}</span>
+          <span class="amount-sub">모의투자 자산 충전</span>
+        </button>
+      `).join('');
+    }
+
+    async function loadProfileAsset() {
+      const { data: profile } = await sb
+        .from('profiles')
+        .select('asset')
+        .eq('id', currentUser.id)
+        .maybeSingle();
+
+      if (profile) {
+        currentAsset = Number(profile.asset || 0);
+      } else {
+        currentAsset = 10000000;
+        await sb.from('profiles').insert({ id: currentUser.id, asset: currentAsset });
+      }
+
+      document.getElementById('asset-display').textContent = formatWon(currentAsset);
+    }
+
+    async function updateTradingCash(amount, nextProfileAsset) {
+      const { data: tradingRow, error: selectError } = await sb
+        .from('user_trading_data')
+        .select('data')
+        .eq('user_id', currentUser.id)
+        .maybeSingle();
+
+      if (selectError) throw selectError;
+
+      const tradingData = {
+        cash: 10000000,
+        holdings: {},
+        pending: [],
+        history: [],
+        syncedProfileAsset: 10000000,
+        ...(tradingRow?.data || {}),
+      };
+
+      tradingData.cash = Number(tradingData.cash || 0) + amount;
+      tradingData.syncedProfileAsset = nextProfileAsset;
+
+      const { error: upsertError } = await sb.from('user_trading_data').upsert({
+        user_id: currentUser.id,
+        data: tradingData,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'user_id' });
+
+      if (upsertError) throw upsertError;
+    }
+
+    async function chargeAsset(amount) {
+      if (isCharging) return;
+
+      const ok = confirm(formatWon(amount) + '을(를) 충전하시겠습니까?');
+      if (!ok) return;
+
+      isCharging = true;
+
+      try {
+        const chargedAt = new Date().toISOString();
+        const nextAsset = currentAsset + amount;
+
+        const { error: historyError } = await sb.from('asset_charges').insert({
+          user_id: currentUser.id,
+          amount,
+          charged_at: chargedAt,
+        });
+
+        if (historyError) {
+          throw new Error('충전 내역 저장 실패: ' + historyError.message);
+        }
+
+        const { error: profileError } = await sb
+          .from('profiles')
+          .upsert({ id: currentUser.id, asset: nextAsset }, { onConflict: 'id' });
+
+        if (profileError) {
+          throw new Error('회원 자산 업데이트 실패: ' + profileError.message);
+        }
+
+        await updateTradingCash(amount, nextAsset);
+
+        currentAsset = nextAsset;
+        document.getElementById('asset-display').textContent = formatWon(currentAsset);
+        showToast('자산 충전이 완료되었습니다.', 'success');
+      } catch (error) {
+        console.error(error);
+        showToast(error.message || '충전 중 오류가 발생했습니다. Supabase 테이블을 확인해주세요.', 'error');
+      } finally {
+        isCharging = false;
+      }
+    }
+
+    async function init() {
+      renderAmountButtons();
+
+      const { data: sessionData } = await sb.auth.getSession();
+      document.getElementById('loading').style.display = 'none';
+
+      if (!sessionData.session) {
+        document.getElementById('not-logged-in').style.display = 'flex';
+        return;
+      }
+
+      currentUser = sessionData.session.user;
+      await loadProfileAsset();
+      document.getElementById('charge-card').style.display = 'block';
+    }
+
+    init();
+  </script>
+  <script src="assets.js"></script>
+</body>
+</html>
+
+
+
+

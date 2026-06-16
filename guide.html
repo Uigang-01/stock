@@ -1,0 +1,892 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>가이드 - Algo Dive</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Raleway:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+
+    body {
+      font-family: "Poppins", "Noto Sans KR", sans-serif;
+      background: var(--site-background-image) top right no-repeat;
+      background-size: cover;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.65);
+      z-index: 0;
+    }
+
+    a { text-decoration: none; }
+
+    #header {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 80px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 15px 12px;
+    }
+
+    .nav-menu ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+    .nav-menu a {
+      display: flex;
+      align-items: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 50px;
+      background: #f0edf8;
+      color: #6d28d9;
+      padding: 0 18px;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: width 0.3s ease, background 0.3s ease, color 0.3s ease;
+    }
+
+    .nav-menu a i { font-size: 22px; flex-shrink: 0; line-height: 1; }
+
+    .nav-menu a span {
+      display: inline-block;
+      padding-left: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      color: #fff;
+    }
+
+    .nav-menu a:hover { width: 140px; background: #7c3aed; color: #fff; }
+    .nav-menu a:hover span { opacity: 1; }
+
+    .content {
+      position: fixed;
+      z-index: 1;
+      top: 0; left: 80px; right: 0; bottom: 0;
+      padding: 20px 32px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-shrink: 0;
+    }
+
+    .title-wrap h1 {
+      font-family: "Raleway", sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #7b0d91, #1a3fa8, #0e7a5e, #5c6e00, #8b3a00, #8b0000);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 3px;
+    }
+
+    .title-wrap p { color: #6b7280; font-size: 12px; }
+
+    .page-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 50px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #ede9fe;
+      color: #6d28d9;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(124, 58, 237, 0.08);
+    }
+
+    .guide-shell {
+      flex: 1;
+      min-height: 0;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #ede9fe;
+      border-radius: 16px;
+      box-shadow: 0 8px 40px rgba(124, 58, 237, 0.13);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .guide-page { display: none; grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.7fr); gap: 14px; flex: 1; min-height: 0; overflow: hidden; }
+    .guide-page.active { display: grid; }
+    .guide-page > * { min-height: 0; overflow: hidden; }
+
+    .preview-window {
+      position: relative;
+      border-radius: 16px;
+      border: 1px solid #ede9fe;
+      background: #faf9ff;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.55);
+    }
+
+    /* 예시 화면 내부를 창 크기에 맞게 스케일 */
+    .preview-inner {
+      position: absolute;
+      top: 0; left: 0;
+      width: 900px;
+      transform-origin: top left;
+      transform: scale(var(--preview-scale, 0.65));
+    }
+
+    .preview-topbar {
+      height: 44px;
+      background: linear-gradient(135deg, #7c3aed, #a78bfa);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .topbar-dots { display: flex; gap: 6px; }
+    .topbar-dots span { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.65); }
+
+    .mock-content { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+
+    .mock-page-title {
+      font-family: "Raleway", sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      background: linear-gradient(90deg,#7b0d91,#1a3fa8,#0e7a5e,#5c6e00,#8b3a00,#8b0000);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.15;
+    }
+
+    .mock-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .mock-card {
+      background: #fff;
+      border: 1px solid #ede9fe;
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+
+    .mock-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #9ca3af;
+      font-size: 10px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .mock-label i { color: #7c3aed; font-size: 14px; }
+    .mock-value { color: #1f2937; font-size: 14px; font-weight: 800; }
+    .mock-sub { color: #9ca3af; font-size: 10px; margin-top: 2px; }
+
+    .mock-main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      gap: 12px;
+    }
+
+    .mock-panel {
+      background: #fff;
+      border: 1px solid #ede9fe;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .mock-panel-title {
+      color: #6d28d9;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mock-chart {
+      height: 232px;
+      border-radius: 10px;
+      border: 1px solid #ede9fe;
+      background:
+        linear-gradient(180deg, rgba(124,58,237,0.12), rgba(124,58,237,0)),
+        repeating-linear-gradient(0deg, transparent 0, transparent 45px, rgba(124,58,237,0.08) 46px),
+        #faf9ff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mock-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    .mock-trade { display: flex; flex-direction: column; gap: 10px; }
+    .mock-tabs { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border-radius: 9px; border: 1px solid #ddd6fe; }
+    .mock-tabs span { padding: 9px; text-align: center; font-size: 12px; font-weight: 800; color: #9ca3af; }
+    .mock-tabs span:first-child { background: #e11d48; color: #fff; }
+
+    .mock-input {
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid #ddd6fe;
+      background: #faf9ff;
+      color: #9ca3af;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .mock-ratios { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .mock-ratios span {
+      padding: 7px 0;
+      border-radius: 7px;
+      border: 1px solid #ddd6fe;
+      color: #6d28d9;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .mock-exec {
+      height: 40px;
+      border-radius: 50px;
+      background: #e11d48;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .mock-empty {
+      min-height: 58px;
+      border-radius: 10px;
+      background: #faf9ff;
+      color: #9ca3af;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .mock-ai-btn {
+      height: 38px;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #7c3aed, #a78bfa);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 9px;
+    }
+
+    .mock-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .mock-table th {
+      text-align: left;
+      color: #9ca3af;
+      padding: 7px;
+      border-bottom: 1px solid #ede9fe;
+    }
+
+    .mock-table td {
+      color: #374151;
+      padding: 8px 7px;
+      border-bottom: 1px solid #f5f3ff;
+      font-weight: 600;
+    }
+
+    .mock-invest-layout {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .mock-left-panel,
+    .mock-right-panel {
+      background: #fff;
+      border: 1px solid #ede9fe;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mock-left-head {
+      padding: 13px 14px 10px;
+      border-bottom: 1.5px solid #ede9fe;
+      color: #6d28d9;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mock-watch-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 14px;
+      border-bottom: 1px solid #f5f3ff;
+      background: #fff;
+    }
+
+    .mock-watch-item.selected { background: #f0edf8; }
+
+    .mock-coin-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid #ddd6fe;
+      background: #f5f3ff;
+      color: #7c3aed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .mock-watch-info { flex: 1; min-width: 0; }
+    .mock-watch-name { color: #1f2937; font-size: 12px; font-weight: 800; }
+    .mock-watch-symbol { color: #9ca3af; font-size: 10px; margin-top: 2px; }
+    .mock-watch-price { text-align: right; color: #1f2937; font-size: 11px; font-weight: 800; }
+    .mock-watch-change { color: #e11d48; font-size: 10px; margin-top: 2px; }
+
+    .mock-category-tabs,
+    .mock-filter-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 12px 14px 9px;
+      border-bottom: 1.5px solid #ede9fe;
+    }
+
+    .mock-filter-tags {
+      padding: 8px 14px;
+      border-bottom-width: 1px;
+    }
+
+    .mock-cat-btn {
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: 1.5px solid #ddd6fe;
+      background: #fff;
+      color: #6b7280;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .mock-cat-btn.active {
+      background: #7c3aed;
+      color: #fff;
+      border-color: #7c3aed;
+    }
+
+    .mock-filter-tag {
+      padding: 4px 12px;
+      border-radius: 50px;
+      border: 1.5px solid #ddd6fe;
+      background: #faf9ff;
+      color: #6b7280;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .mock-filter-tag.active {
+      background: #ede9fe;
+      color: #7c3aed;
+      border-color: #a78bfa;
+    }
+
+    .marker {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #7c3aed;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 4px 16px rgba(124,58,237,0.35);
+      z-index: 4;
+      border: 2px solid #fff;
+    }
+
+    .marker::after {
+      content: "";
+      position: absolute;
+      width: 78px;
+      height: 2px;
+      background: rgba(124,58,237,0.45);
+      top: 50%;
+      left: 26px;
+      transform: translateY(-50%);
+    }
+
+    .m1 { top: 70px; left: 38px; }
+    .m2 { top: 190px; left: 42%; }
+    .m3 { top: 138px; right: 260px; }
+    .m4 { bottom: 118px; left: 54px; }
+    .m5 { bottom: 38px; right: 230px; }
+
+    .list-m1 { top: 118px; left: 42px; }
+    .list-m2 { top: 118px; left: 300px; }
+    .list-m3 { top: 170px; left: 300px; }
+    .list-m4 { top: 230px; left: 300px; }
+    .list-m5 { bottom: 72px; right: 86px; }
+
+    .guide-notes {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      overflow-y: auto;
+      height: 100%;
+    }
+    .guide-notes::-webkit-scrollbar { width: 3px; }
+    .guide-notes::-webkit-scrollbar-thumb { background: #ddd6fe; border-radius: 3px; }
+
+    .note {
+      background: #fff;
+      border: 1px solid #ede9fe;
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 0 2px 8px rgba(124,58,237,0.06);
+      flex-shrink: 0;
+    }
+
+    .note-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #3b0764;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .note-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #7c3aed;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .note p {
+      color: #6b7280;
+      font-size: 12px;
+      line-height: 1.45;
+      padding-left: 27px;
+    }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-shrink: 0;
+      padding-top: 0;
+    }
+
+    .pager-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 110px;
+      padding: 9px 16px;
+      border-radius: 50px;
+      border: none;
+      background: #7c3aed;
+      color: #fff;
+      font-family: "Poppins", "Noto Sans KR", sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(124,58,237,0.25);
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .pager-btn:hover:not(:disabled) { background: #6d28d9; transform: translateY(-1px); }
+    .pager-btn:disabled { background: #c4b5fd; cursor: not-allowed; box-shadow: none; }
+
+    .pager-state {
+      min-width: 82px;
+      text-align: center;
+      color: #6d28d9;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    body.dark-mode::before { background: rgba(10, 10, 20, 0.88); }
+    body.dark-mode .nav-menu a { background: #2a2040; color: #a78bfa; }
+    body.dark-mode .nav-menu a:hover { background: #7c3aed; color: #fff; }
+    body.dark-mode .title-wrap p { color: #9ca3af; }
+    body.dark-mode .page-badge,
+    body.dark-mode .guide-shell,
+    body.dark-mode .mock-panel,
+    body.dark-mode .mock-card,
+    body.dark-mode .mock-left-panel,
+    body.dark-mode .mock-right-panel,
+    body.dark-mode .mock-watch-item,
+    body.dark-mode .note {
+      background: rgba(20, 15, 40, 0.95);
+      border-color: #3b2d6e;
+    }
+    body.dark-mode .preview-window,
+    body.dark-mode .mock-chart {
+      background-color: #100a20;
+      border-color: #3b2d6e;
+    }
+    body.dark-mode .mock-value,
+    body.dark-mode .mock-watch-name,
+    body.dark-mode .mock-watch-price,
+    body.dark-mode .note-head { color: #e9d5ff; }
+    body.dark-mode .mock-table td { color: #d1d5db; border-bottom-color: #24163f; }
+    body.dark-mode .mock-table th { border-bottom-color: #3b2d6e; }
+    body.dark-mode .mock-input,
+    body.dark-mode .mock-empty { background: #1a1030; border-color: #3b2d6e; color: #9ca3af; }
+    body.dark-mode .mock-ratios span { border-color: #3b2d6e; color: #a78bfa; }
+    body.dark-mode .mock-left-head,
+    body.dark-mode .mock-category-tabs,
+    body.dark-mode .mock-filter-tags { border-color: #2a2040; color: #a78bfa; }
+    body.dark-mode .mock-cat-btn,
+    body.dark-mode .mock-filter-tag { background: #1a1030; border-color: #3b2d6e; color: #9ca3af; }
+    body.dark-mode .mock-cat-btn.active { background: #7c3aed; color: #fff; }
+    body.dark-mode .mock-filter-tag.active { background: #2a2040; color: #a78bfa; border-color: #7c3aed; }
+    body.dark-mode .mock-coin-icon { background: #2a2040; border-color: #3b2d6e; color: #a78bfa; }
+    body.dark-mode .mock-watch-item.selected { background: #1a1030; }
+    body.dark-mode .note p { color: #9ca3af; }
+    body.dark-mode .pager-state,
+    body.dark-mode .page-badge { color: #a78bfa; }
+
+    @media (max-width: 1180px) {
+      .guide-page.active { grid-template-columns: 1fr; }
+      .preview-window { } 
+      .guide-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      .content { margin-left: 0; padding: 82px 16px 28px; }
+      .page-head { align-items: flex-start; flex-direction: column; }
+      .guide-shell { padding: 14px; }
+      .preview-window { }
+      .mock-summary { grid-template-columns: repeat(2, 1fr); }
+      .mock-main-grid { grid-template-columns: 1fr; }
+      .mock-invest-layout { grid-template-columns: 1fr; }
+      .guide-notes { grid-template-columns: 1fr; }
+      .marker { display: none; }
+      .pager { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+  <header id="header">
+    <nav class="nav-menu">
+      <ul>
+        <li><a href="index.html"><i class="bx bx-home"></i><span>홈</span></a></li>
+        <li><a href="login.html"><i class="bx bx-log-in"></i><span>로그인</span></a></li>
+        <li><a href="user_info.html"><i class="bx bx-user"></i><span>회원정보</span></a></li>
+        <li><a href="buysell.html"><i class="bx bx-line-chart"></i><span>투자</span></a></li>
+        <li><a href="invest_list.html"><i class="bx bx-book-content"></i><span>투자종목</span></a></li>
+        <li><a href="community.html"><i class="bx bx-chat"></i><span>커뮤니티</span></a></li>
+        <li><a href="guide.html"><i class="bx bx-help-circle"></i><span>가이드</span></a></li>
+        <li><a href="theme.html"><i class="bx bx-palette"></i><span>테마변경</span></a></li>
+        <li><a href="developer.html"><i class="bx bx-code-alt"></i><span>개발자</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="content">
+    <div class="page-head">
+      <div class="title-wrap">
+        <h1>Algo Dive 가이드</h1>
+        <p>주요 화면의 구성과 사용 흐름을 한눈에 확인하세요.</p>
+      </div>
+      <div class="page-badge" id="page-badge"><i class="bx bx-line-chart"></i> 투자페이지</div>
+    </div>
+
+    <section class="guide-shell">
+      <article class="guide-page active" data-title="투자페이지" data-icon="bx-line-chart">
+        <div class="preview-window" id="pw1">
+          <div class="preview-inner" id="pi1">
+          <div class="preview-topbar">
+            <div class="topbar-dots"><span></span><span></span><span></span></div>
+            <span>투자 화면 구성</span>
+          </div>
+          <div class="mock-content">
+            <div class="mock-summary">
+              <div class="mock-card"><div class="mock-label"><i class="bx bx-wallet"></i>보유 예수금</div><div class="mock-value">12,500,000 원</div><div class="mock-sub">원화 KRW</div></div>
+              <div class="mock-card"><div class="mock-label"><i class="bx bx-trending-up"></i>총 평가금액</div><div class="mock-value">3,210,500 원</div><div class="mock-sub">보유 종목 합산</div></div>
+              <div class="mock-card"><div class="mock-label"><i class="bx bx-money-withdraw"></i>총 추정 자산</div><div class="mock-value">15,710,500 원</div><div class="mock-sub">예수금 + 평가금액</div></div>
+              <div class="mock-card"><div class="mock-label"><i class="bx bx-bar-chart-alt-2"></i>총 손익</div><div class="mock-value" style="color:#e11d48;">+210,500 원</div><div class="mock-sub">수익률 +1.35%</div></div>
+            </div>
+
+            <div class="mock-main-grid">
+              <div>
+                <div class="mock-panel">
+                  <div class="mock-panel-title"><i class="bx bx-candles"></i> 실시간 차트</div>
+                  <div class="mock-chart">
+                    <svg viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true">
+                      <path d="M0 170 C80 130 130 160 190 120 S300 95 360 130 S470 70 600 92" fill="none" stroke="#7c3aed" stroke-width="5"/>
+                      <path d="M0 170 C80 130 130 160 190 120 S300 95 360 130 S470 70 600 92 L600 240 L0 240 Z" fill="rgba(124,58,237,0.13)"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="mock-panel" style="margin-top:12px;">
+                  <div class="mock-panel-title"><i class="bx bx-briefcase"></i> 보유 현황</div>
+                  <table class="mock-table">
+                    <thead><tr><th>종목</th><th>수량</th><th>평단가</th><th>현재가</th><th>손익</th></tr></thead>
+                    <tbody><tr><td>BTC</td><td>0.021</td><td>92,000,000</td><td>94,500,000</td><td style="color:#e11d48;">+52,500</td></tr></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="mock-panel">
+                <div class="mock-panel-title"><i class="bx bx-transfer-alt"></i> 매수/매도 주문</div>
+                <div class="mock-trade">
+                  <div class="mock-tabs"><span>매수</span><span>매도</span></div>
+                  <div class="mock-input">94,500,000 원</div>
+                  <div class="mock-input">0.01 BTC</div>
+                  <div class="mock-ratios"><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+                  <div class="mock-input">예상 945,000 원</div>
+                  <div class="mock-exec">매수 예약</div>
+                </div>
+              </div>
+
+              <div class="mock-panel" style="margin-top:12px;">
+                <div class="mock-panel-title"><i class="bx bx-time-five"></i> 미체결 예약 주문</div>
+                <div class="mock-empty"><i class="bx bx-hourglass"></i> 대기 중인 예약이 없습니다.</div>
+              </div>
+
+              <div class="mock-panel" style="margin-top:12px;">
+                <div class="mock-panel-title"><i class="bx bx-bot"></i> AI 시장 분석</div>
+                <div class="mock-ai-btn"><i class="bx bx-analyse"></i> 현재 시장 분석 요청</div>
+                <div class="mock-empty">선택된 종목의 시장 데이터를 기반으로 조언을 제공합니다.</div>
+              </div>
+            </div>
+          </div>
+          </div><!-- /preview-inner -->
+          <span class="marker m1">1</span>
+          <span class="marker m2">2</span>
+          <span class="marker m3">3</span>
+          <span class="marker m4">4</span>
+          <span class="marker m5">5</span>
+        </div>
+
+        <div class="guide-notes">
+          <div class="note"><div class="note-head"><span class="note-num">1</span>자산 요약</div><p>예수금, 평가금액, 총 자산, 손익을 한눈에 확인하는 영역입니다.</p></div>
+          <div class="note"><div class="note-head"><span class="note-num">2</span>가격 차트</div><p>선택한 코인의 가격 흐름을 확인하고 시간 단위를 바꿔 추세를 볼 수 있습니다.</p></div>
+          <div class="note"><div class="note-head"><span class="note-num">3</span>주문 패널</div><p>매수와 매도를 선택한 뒤 가격, 수량, 비율을 입력해 예약 주문을 넣습니다.</p></div>
+          <div class="note"><div class="note-head"><span class="note-num">4</span>보유 현황</div><p>현재 보유 중인 종목의 수량, 평균 단가, 현재가, 손익을 확인합니다.</p></div>
+          <div class="note"><div class="note-head"><span class="note-num">5</span>체결 및 예약</div><p>체결 내역과 대기 중인 예약 주문을 확인하고 필요하면 취소할 수 있습니다.</p></div>
+        </div>
+      </article>
+
+      <article class="guide-page" data-title="투자목록페이지" data-icon="bx-book-content">
+        <div class="preview-window" id="pw2">
+          <div class="preview-inner" id="pi2">
+          <div class="preview-topbar">
+            <div class="topbar-dots"><span></span><span></span><span></span></div>
+            <span>투자종목 화면 구성</span>
+          </div>
+          <div class="mock-content">
+            <div class="mock-page-title">투자종목</div>
+            <div class="mock-invest-layout">
+              <div class="mock-left-panel">
+                <div class="mock-left-head"><i class="bx bx-wallet"></i> 내 종목</div>
+                <div class="mock-watch-item selected">
+                  <div class="mock-coin-icon">₿</div>
+                  <div class="mock-watch-info">
+                    <div class="mock-watch-name">비트코인</div>
+                    <div class="mock-watch-symbol">BTC · 0.0210개</div>
+                  </div>
+                  <div class="mock-watch-price">
+                    <div>94,500,000</div>
+                    <div class="mock-watch-change">+2.46%</div>
+                  </div>
+                </div>
+                <div class="mock-watch-item">
+                  <div class="mock-coin-icon">Ξ</div>
+                  <div class="mock-watch-info">
+                    <div class="mock-watch-name">이더리움</div>
+                    <div class="mock-watch-symbol">ETH · 0.3400개</div>
+                  </div>
+                  <div class="mock-watch-price">
+                    <div>5,120,000</div>
+                    <div class="mock-watch-change">+1.82%</div>
+                  </div>
+                </div>
+                <div class="mock-empty" style="margin:14px;">보유 종목이 없으면 안내 문구가 표시됩니다.</div>
+              </div>
+
+              <div class="mock-right-panel">
+                <div class="mock-category-tabs">
+                  <span class="mock-cat-btn active">전체</span>
+                  <span class="mock-cat-btn">암호화폐</span>
+                  <span class="mock-cat-btn">국내주식</span>
+                  <span class="mock-cat-btn">해외주식</span>
+                </div>
+                <div class="mock-filter-tags">
+                  <span class="mock-filter-tag active">전체</span>
+                  <span class="mock-filter-tag">▲ 상승</span>
+                  <span class="mock-filter-tag">▼ 하락</span>
+                  <span class="mock-filter-tag">고가순</span>
+                  <span class="mock-filter-tag">저가순</span>
+                </div>
+                <div style="overflow:hidden;">
+                  <table class="mock-table">
+                    <thead><tr><th>종목</th><th class="right">현재가</th><th class="right">등락률</th><th class="right">거래량</th><th class="right">시가총액</th><th class="right"></th></tr></thead>
+                    <tbody>
+                      <tr><td><span class="mock-coin-icon" style="display:inline-flex;width:30px;height:30px;margin-right:8px;">₿</span><strong>비트코인</strong> <span style="color:#9ca3af;">BTC/KRW</span> <span style="font-size:10px;background:#ede9fe;color:#7c3aed;padding:1px 7px;border-radius:10px;font-weight:700;">보유</span></td><td class="right">94,500,000 원</td><td class="right" style="color:#e11d48;">+2.46%</td><td class="right">8.2K</td><td class="right">-</td><td class="right"><span class="go-btn">거래</span></td></tr>
+                      <tr><td><span class="mock-coin-icon" style="display:inline-flex;width:30px;height:30px;margin-right:8px;">Ξ</span><strong>이더리움</strong> <span style="color:#9ca3af;">ETH/KRW</span></td><td class="right">5,120,000 원</td><td class="right" style="color:#e11d48;">+1.82%</td><td class="right">22.5K</td><td class="right">-</td><td class="right"><span class="go-btn">거래</span></td></tr>
+                      <tr><td><span class="mock-coin-icon" style="display:inline-flex;width:30px;height:30px;margin-right:8px;">✕</span><strong>리플</strong> <span style="color:#9ca3af;">XRP/KRW</span></td><td class="right">3,140 원</td><td class="right" style="color:#2563eb;">-0.21%</td><td class="right">91.4K</td><td class="right">-</td><td class="right"><span class="go-btn">거래</span></td></tr>
+                      <tr><td><span class="mock-coin-icon" style="display:inline-flex;width:30px;height:30px;margin-right:8px;">Ð</span><strong>도지코인</strong> <span style="color:#9ca3af;">DOGE/KRW</span></td><td class="right">215 원</td><td class="right" style="color:#e11d48;">+0.54%</td><td class="right">120.7K</td><td class="right">-</td><td class="right"><span class="go-btn">거래</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          </div><!-- /preview-inner -->
+          <span class="marker list-m1">1</span>
+          <span class="marker list-m2">2</span>
+          <span class="marker list-m3">3</span>
+          <span class="marker list-m4">4</span>
+          <span class="marker list-m5">5</span>
+        </div>
+
+        <div class="guide-notes">
+          <div class="note"><div class="note-head"><span class="note-num">1</span>내 종목</div><p>로그인한 사용자가 보유한 종목을 왼쪽 패널에서 확인하고 바로 거래 화면으로 이동합니다.</p></div>
+          <div class="note"><div class="note-head"><span class="note-num">2</span>카테고리 탭</div><p>전체, 암호화폐, 국내주식, 해외주식 기준으로 오른쪽 종목 목록을 분류합니다.</p></div>
+          <div class="note"><div class="note-head"><span class="note-num">3</span>필터 태그</div><p>전체, 상승, 하락, 고가순, 저가순 조건으로 현재 목록을 다시 걸러봅니다.</p></div>
+          <div class="note"><div class="note-head"><span class="note-num">4</span>종목 테이블</div><p>종목명, 현재가, 등락률, 거래량, 시가총액을 표 형태로 비교합니다.</p></div>
+          <div class="note"><div class="note-head"><span class="note-num">5</span>거래 버튼</div><p>종목 행이나 거래 버튼을 누르면 선택한 종목이 적용된 투자 화면으로 이동합니다.</p></div>
+        </div>
+      </article>
+
+      <div class="pager">
+        <button class="pager-btn" id="prev-btn" type="button" onclick="moveGuide(-1)">
+          <i class="bx bx-chevron-left"></i> 이전
+        </button>
+        <div class="pager-state" id="pager-state">1 / 2</div>
+        <button class="pager-btn" id="next-btn" type="button" onclick="moveGuide(1)">
+          다음 <i class="bx bx-chevron-right"></i>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    if (localStorage.getItem('algodive-theme') === 'dark') {
+      document.body.classList.add('dark-mode');
+    }
+
+    const guidePages = Array.from(document.querySelectorAll('.guide-page'));
+    let currentGuide = 0;
+
+    function renderGuide() {
+      guidePages.forEach((page, index) => {
+        page.classList.toggle('active', index === currentGuide);
+      });
+
+      const activePage = guidePages[currentGuide];
+      document.getElementById('pager-state').textContent = `${currentGuide + 1} / ${guidePages.length}`;
+      document.getElementById('prev-btn').disabled = currentGuide === 0;
+      document.getElementById('next-btn').disabled = currentGuide === guidePages.length - 1;
+      document.getElementById('page-badge').innerHTML =
+        `<i class="bx ${activePage.dataset.icon}"></i> ${activePage.dataset.title}`;
+      requestAnimationFrame(scalePreview);
+    }
+
+    function moveGuide(direction) {
+      const next = currentGuide + direction;
+      if (next < 0 || next >= guidePages.length) return;
+      currentGuide = next;
+      renderGuide();
+    }
+
+    // preview-inner 자동 스케일 - window 너비에 맞게 축소
+    function scalePreview() {
+      [
+        { win: document.getElementById('pw1'), inner: document.getElementById('pi1') },
+        { win: document.getElementById('pw2'), inner: document.getElementById('pi2') },
+      ].forEach(({ win, inner }) => {
+        if (!win || !inner) return;
+        // 임시로 스케일 해제 후 실제 높이 측정
+        inner.style.transform = 'scale(1)';
+        inner.style.width = '900px';
+        const scaleW = win.clientWidth / 900;
+        inner.style.transform = `scale(${scaleW})`;
+        inner.style.transformOrigin = 'top left';
+        win.style.height = Math.round(inner.scrollHeight * scaleW) + 'px';
+      });
+    }
+
+    renderGuide();
+    window.addEventListener('resize', () => requestAnimationFrame(scalePreview));
+    // 두 번 중첩해서 레이아웃 완전히 그려진 후 계산
+    requestAnimationFrame(() => requestAnimationFrame(scalePreview));
+  </script>
+  <script src="assets.js"></script>
+</body>
+</html>
+
+
+
+
